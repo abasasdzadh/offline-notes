@@ -1,0 +1,2180 @@
+/* ============================================================================
+   style.css — دفترچه آفلاین | سیستم طراحی کامل
+   ----------------------------------------------------------------------------
+   فارسی، راست‌به‌چپ (RTL)، فونت محلی وزیرمتن، تم روشن/تاریک، بدون هیچ منبع خارجی.
+   ساختار:
+     00) فونت محلی          01) توکن‌های تم          02) پایه و ریست
+     03) پوسته اصلی (چیدمان) 04) نوار کناری           05) درخت پوشه‌ها
+     06) اجزای پایه (دکمه/ورودی/کارت) 07) داشبورد      08) فهرست یادداشت‌ها
+     09) ویرایشگر            10) تایپوگرافی محتوا      11) جستجو
+     12) تقویم و کارها        13) قالب‌ها              14) گاوصندوق
+     15) تنظیمات             16) مودال                17) توست
+     18) سازنده قالب و منوها  19) اسکرول‌بار/فوکوس/کمکی‌ها
+     20) ریسپانسیو           21) چاپ                  22) کاهش حرکت
+   مقیاس فاصله‌ها و اندازه‌ها با rem تا با حالت اندازه فونت هم‌مقیاس شوند.
+   ============================================================================ */
+
+/* ============================== 00) فونت محلی ============================== */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('./fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('./fonts/Vazirmatn-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('./fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================ 01) توکن‌های تم ============================== */
+:root {
+  color-scheme: light;
+
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface2: #f0f2f5;
+  --ink: #1f2328;
+  --ink2: #5b6472;
+  --ink3: #8a93a3;
+  --line: #e3e6eb;
+  --accent: #4f46e5;
+  --accent-soft: #eef0ff;
+  --accent-ink: #ffffff;
+  --danger: #dc2626;
+  --danger-soft: #fdecec;
+  --ok: #16a34a;
+  --warn: #b45309;
+  --warn-bg: #fff7e6;
+  --mark: #fef08a;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 8px 24px rgba(15, 23, 42, .06);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, .3);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #111418;
+  --surface: #1a1f27;
+  --surface2: #222933;
+  --ink: #e6e9ee;
+  --ink2: #9aa4b2;
+  --ink3: #6b7686;
+  --line: #2a313b;
+  --accent: #818cf8;
+  --accent-soft: #262c3f;
+  --accent-ink: #111418;
+  --danger: #f87171;
+  --danger-soft: #3b2226;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --warn-bg: #2a2313;
+  --mark: #665014;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .45), 0 10px 28px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, .55);
+}
+
+/* حالت اندازه فونت — همه اندازه‌ها با rem هم‌مقیاس می‌شوند */
+html[data-fs='s'] { font-size: 14px; }
+html[data-fs='n'] { font-size: 16px; }
+html[data-fs='l'] { font-size: 17.5px; }
+
+/* ========================== 02) پایه و ریست ================================ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* فوکوس با کیبورد — قبل از کامپوننت‌ها تا ورودی‌ها بتوانند آن را بازنویسی کنند */
+:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+body {
+  margin: 0;
+  font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+  font-size: 1rem;
+  line-height: 1.9;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+button,
+input,
+select,
+textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+a { color: var(--accent); }
+img { max-width: 100%; border-radius: 0.5rem; }
+b, strong { font-weight: 700; }
+mark {
+  background: var(--mark);
+  color: inherit;
+  border-radius: 0.1875rem;
+  padding: 0 0.125rem;
+}
+kbd {
+  background: var(--surface2);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.5625rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  direction: ltr;
+  display: inline-block;
+}
+hr {
+  border: none;
+  border-top: 0.0625rem solid var(--line);
+  margin: 1.125rem 0;
+}
+
+/* ===================== 03) پوسته اصلی (چیدمان کلی) ======================== */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---- ستون اصلی ---- */
+.main {
+  flex: 1;
+  min-width: 0; /* جلوگیری از سرریز در فلکس */
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- نوار بالا ---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 3.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1.25rem;
+  border-bottom: 0.0625rem solid var(--line);
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* ---- فضای نماها ---- */
+.views {
+  width: 100%;
+  max-width: 67.5rem;
+  margin-inline: auto;
+  padding: 1.375rem clamp(0.875rem, 4vw, 2.25rem) 5.625rem;
+}
+
+.view { display: none; }
+.view.active {
+  display: block;
+  animation: viewIn .18s ease;
+}
+
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(0.375rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- دکمه شناور (موبایل) — سمت چپ در RTL تا با منو تداخل نکند ---- */
+.fab {
+  position: fixed;
+  bottom: calc(1.375rem + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: 1.375rem; /* = چپ در RTL */
+  width: 3.625rem;
+  height: 3.625rem;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.75rem;
+  line-height: 1;
+  box-shadow: var(--shadow);
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.fab:hover {
+  transform: translateY(-0.125rem);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, .35), 0 12px 32px rgba(15, 23, 42, .18);
+}
+.fab:active { transform: scale(.92); }
+
+/* ========================= 04) نوار کناری ================================= */
+.sidebar {
+  width: 17.5rem;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  border-inline-end: 0.0625rem solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem 0.875rem;
+  scrollbar-width: thin;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.brand-icon {
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 0.625rem;
+  flex-shrink: 0;
+}
+.brand-name {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.brand-sub {
+  font-size: 0.6875rem;
+  color: var(--ink2);
+  line-height: 1.7;
+}
+
+/* دکمه بستن منو فقط در موبایل معنا دارد */
+.sidebar-close { display: none; }
+
+.sidebar-new {
+  width: 100%;
+  justify-content: center;
+}
+
+.sidebar-nav,
+.side-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.side-title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ink3);
+  margin: 0.875rem 0.5rem 0.375rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.375rem;
+}
+/* فارسی است؛ letter-spacing حروف چسبیده را می‌شکند، پس عمداً صفر است */
+
+.side-link {
+  width: 100%;
+  text-align: start;
+  padding: 0.5625rem 0.75rem;
+  border-radius: 0.625rem;
+  color: var(--ink2);
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  transition: background .15s ease, color .15s ease;
+}
+.side-link:hover {
+  background: var(--surface2);
+  color: var(--ink);
+}
+.side-link.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.side-ico {
+  font-size: 1rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.count {
+  margin-inline-start: auto;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  background: var(--surface2);
+  border-radius: 99px;
+  padding: 0.0625rem 0.5rem;
+  color: var(--ink2);
+  flex-shrink: 0;
+}
+.side-link.active .count {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 0.625rem;
+  border-top: 0.0625rem solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.storage-line { padding: 0.625rem 0.5rem 0; }
+.storage-bar {
+  height: 0.3125rem;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+#storage-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width .3s ease;
+}
+#storage-text {
+  display: block;
+  font-size: 0.65625rem;
+  color: var(--ink3);
+  margin-top: 0.3125rem;
+}
+
+/* ---- پرده پشت منوی موبایل ---- */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+  z-index: 39;
+}
+.sidebar-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ========================= 05) درخت پوشه‌ها ================================ */
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  border-radius: 0.625rem;
+  transition: background .15s ease;
+}
+.tree-item:hover { background: var(--surface2); }
+.tree-item.active { background: var(--accent-soft); }
+.tree-item.drop-target {
+  outline: 0.125rem dashed var(--accent);
+  outline-offset: -0.125rem;
+}
+
+.tree-link {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  padding: 0.5rem 0.375rem;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: inherit;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.tree-link:hover { background: transparent; }
+.tree-item.active .tree-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tree-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tree-ico {
+  font-size: 0.875rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.tree-toggle {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  font-size: 0.625rem;
+  color: var(--ink3);
+  background: none;
+  border: none;
+  border-radius: 0.3125rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform .15s ease, color .15s ease;
+}
+.tree-toggle:hover { color: var(--ink); }
+.tree-toggle.open { transform: rotate(90deg); }
+.tree-toggle.leaf { visibility: hidden; }
+
+.tree-menu-btn {
+  opacity: 0;
+  width: 1.625rem;
+  height: 1.625rem;
+  flex-shrink: 0;
+  margin-inline-end: 0.25rem;
+  border: none;
+  background: none;
+  border-radius: 0.4375rem;
+  color: var(--ink3);
+  font-size: 0.8125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: opacity .15s ease, background .15s ease, color .15s ease;
+}
+.tree-menu-btn:hover {
+  background: var(--surface2);
+  color: var(--ink);
+}
+.tree-item:hover .tree-menu-btn,
+.tree-item:focus-within .tree-menu-btn { opacity: 1; }
+/* روی صفحه‌های لمسی دکمهٔ «…» همیشه نمایان باشد */
+@media (hover: none) {
+  .tree-menu-btn { opacity: .8; }
+}
+
+/* ================= 06) اجزای پایه: دکمه، ورودی، کارت ====================== */
+
+/* ---- دکمه‌ها ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  border: 0.0625rem solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84375rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease,
+              box-shadow .15s ease, transform .15s ease, filter .15s ease;
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled,
+.icon-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  filter: brightness(1.08);
+}
+.btn-primary:active { filter: brightness(.95); }
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+  font-weight: 600;
+}
+.btn-danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.btn.sm {
+  padding: 0.3125rem 0.625rem;
+  font-size: 0.78125rem;
+  border-radius: 0.5rem;
+}
+
+/* ---- دکمه‌های آیکونی ---- */
+.icon-btn {
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.5625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--ink2);
+  font-size: 0.9375rem;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+.icon-btn:hover {
+  background: var(--surface2);
+  color: var(--ink);
+}
+.icon-btn:active { transform: scale(.94); }
+.icon-btn.sm {
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: 0.75rem;
+  border-radius: 0.4375rem;
+}
+.icon-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ---- ورودی‌ها ---- */
+.input {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.84375rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.input::placeholder { color: var(--ink3); }
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.1875rem var(--accent-soft);
+}
+.input:focus-visible { outline: none; }
+.input:disabled {
+  background: var(--surface2);
+  color: var(--ink3);
+  cursor: not-allowed;
+}
+.select { width: auto; }
+textarea.input {
+  resize: vertical;
+  min-height: 3.75rem;
+  line-height: 1.9;
+}
+input[type='date'].input,
+input[type='time'].input { direction: ltr; }
+
+.chk {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--ink2);
+  cursor: pointer;
+  user-select: none;
+}
+.chk input {
+  accent-color: var(--accent);
+  width: 0.9375rem;
+  height: 0.9375rem;
+  cursor: pointer;
+  margin: 0;
+}
+
+/* ---- کارت‌ها و متن کمکی ---- */
+.card {
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.875rem;
+  padding: 1.125rem 1.25rem;
+  margin: 0.875rem 0;
+}
+.card-title {
+  font-weight: 700;
+  font-size: 0.90625rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78125rem;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.375rem;
+}
+.link-btn:hover { text-decoration: underline; }
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--ink3);
+  line-height: 1.9;
+}
+.lbl {
+  font-size: 0.78125rem;
+  color: var(--ink2);
+  display: block;
+  margin: 0.625rem 0 0.25rem;
+}
+
+/* ---- وضعیت خالی ---- */
+.empty-state {
+  text-align: center;
+  padding: 3.75rem 1.25rem;
+  color: var(--ink3);
+}
+.empty-ico { font-size: 2.75rem; line-height: 1.2; margin-bottom: 0.625rem; }
+.empty-title {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--ink2);
+  margin-bottom: 0.25rem;
+}
+.empty-text {
+  font-size: 0.8125rem;
+  max-width: 26.25rem;
+  margin-inline: auto;
+  line-height: 2;
+}
+
+.mini-empty {
+  padding: 1.125rem;
+  text-align: center;
+  color: var(--ink3);
+  font-size: 0.8125rem;
+  background: var(--surface2);
+  border-radius: 0.625rem;
+  margin: 0.375rem 0;
+  line-height: 1.9;
+}
+
+/* ============================ 07) داشبورد ================================= */
+.dash-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.125rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.125rem;
+}
+.dash-greeting {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.dash-date {
+  color: var(--ink2);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.dash-stats {
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+.stat-card {
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.375rem;
+  text-align: center;
+  min-width: 5.375rem;
+}
+.stat-num {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.4;
+}
+.stat-lbl {
+  font-size: 0.71875rem;
+  color: var(--ink2);
+}
+
+.dash-quick {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.875rem;
+  align-items: stretch;
+}
+.dash-quick > .card { margin: 0; }
+.quick-note-card textarea { margin-bottom: 0.625rem; }
+.quick-note-actions {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  justify-content: center;
+}
+.quick-actions .btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.dash-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem;
+}
+.dash-cols > .card { margin: 0; }
+.dash-list { min-width: 0; }
+
+/* ---- ردیف کار ---- */
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5625rem 0.375rem;
+  border-bottom: 0.0625rem dashed var(--line);
+  font-size: 0.84375rem;
+}
+.task-row:last-child { border-bottom: none; }
+
+.task-check {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  border: 0.125rem solid var(--ink3);
+  border-radius: 0.375rem;
+  background: none;
+  cursor: pointer;
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: border-color .15s ease, background .15s ease;
+}
+.task-check:hover { border-color: var(--ok); }
+
+.task-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.task-row.done .task-title {
+  text-decoration: line-through;
+  color: var(--ink3);
+}
+.task-row.done .task-check {
+  border-color: var(--ok);
+  background: var(--surface2);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+}
+
+.task-time {
+  font-size: 0.71875rem;
+  background: var(--surface2);
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 0.375rem;
+  color: var(--ink2);
+  flex-shrink: 0;
+}
+.task-date {
+  font-size: 0.71875rem;
+  color: var(--ink3);
+  flex-shrink: 0;
+}
+.task-date.strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---- شبکه کارت یادداشت ---- */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14.375rem, 1fr));
+  gap: 0.625rem;
+}
+.dash-note-card {
+  text-align: start;
+  background: var(--surface2);
+  border: 0.0625rem solid var(--line);
+  border-inline-start: 0.1875rem solid var(--nc, var(--line));
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.dash-note-card:hover {
+  transform: translateY(-0.0625rem);
+  box-shadow: var(--shadow);
+}
+.dash-note-card:focus-visible { outline-offset: 0; }
+
+.dnc-title {
+  font-weight: 600;
+  font-size: 0.84375rem;
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.dnc-snippet {
+  font-size: 0.75rem;
+  color: var(--ink2);
+  line-height: 1.8;
+  max-height: 3.25rem;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.dnc-meta {
+  font-size: 0.6875rem;
+  color: var(--ink3);
+  margin-top: 0.375rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dash-folders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.folder-chip {
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 99px;
+  padding: 0.375rem 0.875rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin-block: 0.25rem;
+  margin-inline-end: 0.25rem;
+  transition: border-color .15s ease, color .15s ease;
+}
+.folder-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.folder-chip .count {
+  margin-inline-start: 0;
+  background: var(--surface2);
+}
+
+/* ====================== 08) فهرست یادداشت‌ها ============================== */
+.list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.875rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.875rem;
+}
+.list-title {
+  font-size: 1.3125rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.6;
+}
+.list-meta {
+  font-size: 0.78125rem;
+  color: var(--ink2);
+  margin-top: 0.125rem;
+}
+.list-tools {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.batchbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  background: var(--accent-soft);
+  border: 0.0625rem solid var(--accent);
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  flex-wrap: wrap;
+}
+.batchbar > span { overflow-wrap: anywhere; }
+
+.note-item {
+  display: flex;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-inline-start: 0.25rem solid var(--nc, transparent);
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  margin-bottom: 0.625rem;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease,
+              background .15s ease;
+}
+.note-item:hover {
+  transform: translateY(-0.0625rem);
+  box-shadow: var(--shadow);
+}
+.note-item.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ni-check {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--accent);
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.ni-body {
+  flex: 1;
+  min-width: 0;
+}
+.ni-title {
+  font-weight: 700;
+  font-size: 0.90625rem;
+  margin-bottom: 0.1875rem;
+  overflow-wrap: anywhere;
+}
+.ni-snippet {
+  font-size: 0.78125rem;
+  color: var(--ink2);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.ni-meta {
+  font-size: 0.71875rem;
+  color: var(--ink3);
+  margin-top: 0.375rem;
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tag-chip {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 99px;
+  padding: 0.0625rem 0.5625rem;
+  font-size: 0.6875rem;
+}
+.ni-pin { opacity: .35; }
+.ni-pin.on { opacity: 1; }
+.folder-nm {
+  background: var(--surface2);
+  border-radius: 0.375rem;
+  padding: 0.0625rem 0.5rem;
+}
+
+/* =========================== 09) ویرایشگر ================================= */
+.editor-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.625rem;
+  gap: 0.625rem;
+}
+.ed-actions {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* رنگ‌آمیزی نرم با رنگ یادداشت (--note-color از JS روی #view-editor ست می‌شود) */
+.ed-title {
+  width: 100%;
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: transparent;
+  background: color-mix(in srgb, var(--note-color, transparent) 45%, var(--surface));
+  border: none;
+  border-bottom: 0.125rem solid transparent;
+  border-radius: 0.625rem;
+  outline: none;
+  color: var(--ink);
+  padding: 0.375rem 0;
+  font-family: inherit;
+  transition: border-color .15s ease, background .15s ease;
+}
+.ed-title:focus {
+  border-bottom-color: var(--accent);
+  outline: none;
+}
+.ed-title::placeholder { color: var(--ink3); }
+
+.ed-meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--note-color, transparent) 45%, var(--surface));
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.625rem;
+}
+
+.ed-tags {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+}
+.ed-tag-chip {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 99px;
+  padding: 0.125rem 0.375rem;
+  padding-inline-start: 0.625rem;
+  font-size: 0.75rem;
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  max-width: 100%;
+}
+.ed-tag-chip button,
+.ed-tag-x {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.6875rem;
+  line-height: 1;
+  padding: 0.125rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: .75;
+  transition: opacity .15s ease, background .15s ease;
+}
+.ed-tag-chip button:hover,
+.ed-tag-x:hover { opacity: 1; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+.ed-tag-input {
+  width: 8.125rem;
+  font-size: 0.78125rem;
+  flex-shrink: 0;
+}
+
+.ed-colors {
+  display: flex;
+  gap: 0.3125rem;
+  align-items: center;
+}
+.ed-swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  border: 0.125rem solid transparent;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.ed-swatch:hover { transform: scale(1.15); }
+.ed-swatch.active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.125rem var(--surface), 0 0 0 0.1875rem var(--ink3);
+}
+.ed-swatch.none {
+  background: linear-gradient(135deg, var(--surface2) 48%, var(--ink3) 48% 52%, var(--surface2) 52%);
+}
+
+/* ---- نوار ابزار چسبان ---- */
+.ed-toolbar {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.375rem 0.5rem;
+  position: sticky;
+  top: 4rem; /* زیر نوار بالای ۶۰px */
+  z-index: 10;
+  margin-bottom: 0.75rem;
+}
+.tb-sep {
+  width: 0.0625rem;
+  height: 1.25rem;
+  background: var(--line);
+  margin: 0 0.25rem;
+  flex-shrink: 0;
+}
+.tb-h {
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+/* ---- بدنه دوبخشی ---- */
+.ed-body {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.ed-main {
+  flex: 1;
+  min-width: 0;
+}
+.ed-side {
+  width: 18.75rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ed-side-box {
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.875rem;
+}
+.ed-side-box .btn { margin-top: 0.5rem; }
+
+.ed-content {
+  min-height: 55vh;
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1.375rem 1.625rem;
+  font-size: 0.9375rem;
+  line-height: 2.1;
+  outline: none;
+  overflow-wrap: break-word;
+  word-break: normal;
+  transition: border-color .15s ease;
+}
+.ed-content:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+.ed-content:empty::before {
+  content: attr(data-ph);
+  color: var(--ink3);
+  pointer-events: none;
+}
+
+.ed-status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.71875rem;
+  color: var(--ink3);
+  padding: 0.625rem 0.25rem;
+  flex-wrap: wrap;
+}
+.tb-dot { opacity: .5; }
+
+/* ---- پیوست‌ها ---- */
+.att-list { min-width: 0; }
+.att-list .att-item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.78125rem;
+  padding: 0.4375rem 0.25rem;
+  border-bottom: 0.0625rem dashed var(--line);
+}
+.att-item:last-child { border-bottom: none; }
+.att-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.att-size {
+  color: var(--ink3);
+  font-size: 0.6875rem;
+  flex-shrink: 0;
+}
+
+/* ---- یادداشت‌های زیرین ---- */
+.subnote-list { display: flex; flex-direction: column; gap: 0.125rem; }
+.subnote-list .subnote-item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  padding: 0.4375rem 0.375rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  transition: background .15s ease, color .15s ease;
+}
+.subnote-item:hover { background: var(--surface2); }
+.subnote-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---- تاریخچه نسخه‌ها ---- */
+.hist-list { min-width: 0; }
+.hist-list .hist-item {
+  padding: 0.5rem 0.375rem;
+  border-bottom: 0.0625rem dashed var(--line);
+  font-size: 0.78125rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.375rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.hist-item:last-child { border-bottom: none; }
+
+.ed-info {
+  font-size: 0.8125rem;
+  color: var(--ink2);
+  line-height: 2.2;
+  overflow-wrap: anywhere;
+}
+.ed-info b,
+.ed-info strong,
+.ed-info dt { color: var(--ink); }
+
+/* ==================== 10) تایپوگرافی محتوای ویرایشگر ===================== */
+.ed-content h1 { font-size: 1.625rem; font-weight: 700; margin: 1.375rem 0 0.75rem; line-height: 1.5; }
+.ed-content h2 { font-size: 1.3125rem; font-weight: 700; margin: 1.25rem 0 0.625rem; line-height: 1.6; }
+.ed-content h3 { font-size: 1.09375rem; font-weight: 700; margin: 1.125rem 0 0.5rem; line-height: 1.7; }
+.ed-content h1:first-child,
+.ed-content h2:first-child,
+.ed-content h3:first-child { margin-top: 0; }
+.ed-content p { margin: 0 0 0.75rem; }
+
+.ed-content ul,
+.ed-content ol {
+  padding-inline-start: 1.625rem;
+  margin: 0 0 0.75rem;
+}
+.ed-content li { margin: 0.25rem 0; }
+
+/* چک‌لیست */
+.ed-content ul.checklist {
+  list-style: none;
+  padding-inline-start: 0.375rem;
+}
+.ed-content ul.checklist li {
+  position: relative;
+  padding-inline-start: 1.875rem;
+  cursor: pointer;
+}
+.ed-content ul.checklist li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0.25rem;
+  top: .55em;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  border: 0.125rem solid var(--ink3);
+  border-radius: 0.3125rem;
+  transition: background .15s ease, border-color .15s ease;
+}
+.ed-content ul.checklist li:hover::before { border-color: var(--accent); }
+.ed-content ul.checklist li[data-checked='1']::before {
+  background: var(--ok);
+  border-color: var(--ok);
+  content: '✓';
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+}
+.ed-content ul.checklist li[data-checked='1'] {
+  color: var(--ink3);
+  text-decoration: line-through;
+}
+
+/* نقل‌قول — خط برِ درست (RTL) و گردی سمت مقابل */
+.ed-content blockquote {
+  border-inline-start: 0.25rem solid var(--accent);
+  background: var(--accent-soft);
+  margin: 0.875rem 0;
+  padding: 0.625rem 1rem;
+  border-radius: 0.625rem 0 0 0.625rem;
+  color: var(--ink2);
+}
+.ed-content blockquote p:last-child { margin-bottom: 0; }
+
+/* بلوک کد — همیشه چپ‌به‌راست */
+.ed-content pre.code-block {
+  direction: ltr;
+  text-align: left;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 0.875rem 1rem;
+  border-radius: 0.625rem;
+  overflow-x: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  margin: 0.875rem 0;
+}
+
+/* جدول */
+.ed-content table,
+.card table,
+.ed-info table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75rem 0;
+  font-size: 0.84375rem;
+}
+.ed-content th,
+.ed-content td,
+.card th,
+.card td,
+.ed-info th,
+.ed-info td {
+  border: 0.0625rem solid var(--line);
+  padding: 0.4375rem 0.625rem;
+  text-align: start;
+}
+.ed-content th,
+.card th,
+.ed-info th {
+  background: var(--surface2);
+  font-weight: 700;
+}
+
+/* بخش تاشو */
+.ed-content details.collapse {
+  background: var(--surface2);
+  border-radius: 0.625rem;
+  margin: 0.75rem 0;
+  border: 0.0625rem solid var(--line);
+}
+.ed-content summary {
+  cursor: pointer;
+  padding: 0.5625rem 0.875rem;
+  font-weight: 600;
+}
+.ed-content details.collapse > *:not(summary) { padding: 0 0.875rem 0.625rem; }
+
+/* تصویر، پیوند، پیوست */
+.ed-content img { max-width: 100%; border-radius: 0.5rem; }
+.ed-content a { color: var(--accent); }
+a.attachment {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  margin: 0.125rem;
+  text-decoration: none;
+}
+a.attachment:hover { filter: brightness(1.05); }
+
+/* ============================ 11) جستجو ==================================== */
+.search-head { margin-bottom: 1rem; }
+.search-input {
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem;
+  margin-bottom: 0.625rem;
+}
+.search-filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-filters .input { width: auto; }
+
+/* ======================== 12) تقویم و کارها =============================== */
+.cal-tabs {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.875rem;
+  flex-wrap: wrap;
+}
+.tab.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 600;
+}
+.tab.active:hover {
+  color: var(--accent-ink);
+  filter: brightness(1.07);
+}
+.cal-tabs-end { margin-inline-start: auto; }
+
+.cal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+.cal-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.cal-nav {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+.cal-week span {
+  text-align: center;
+  font-size: 0.71875rem;
+  color: var(--ink3);
+  padding: 0.375rem 0;
+  font-weight: 600;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+}
+.cal-cell {
+  min-height: 4rem;
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.625rem;
+  padding: 0.375rem 0.5rem;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  position: relative;
+  overflow: hidden;
+  transition: border-color .12s ease, background .12s ease;
+}
+.cal-cell:not(.inMonth) {
+  opacity: .35;
+  background: transparent;
+}
+.cal-cell:hover { border-color: var(--accent); }
+.cal-cell.today {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 0.0625rem var(--accent);
+}
+.cal-cell.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.cal-d {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.cal-cell.today .cal-d { color: var(--accent); }
+
+.cal-dots {
+  position: absolute;
+  bottom: 0.375rem;
+  inset-inline-start: 0.5rem;
+  display: flex;
+  gap: 0.1875rem;
+}
+.cal-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .7;
+}
+.cal-dot.done { background: var(--ok); }
+
+/* پنل روز انتخاب‌شده */
+.cal-day {
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.875rem;
+  padding: 1rem 1.125rem;
+  margin-top: 1rem;
+  animation: viewIn .18s ease;
+}
+.cal-day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.625rem;
+}
+.cal-day-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cal-task-add {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.cal-task-add .input { width: auto; min-width: 0; }
+.cal-task-add #task-input { flex: 1; }
+.cal-task-add input[type='time'] {
+  width: 6.875rem;
+  flex-shrink: 0;
+}
+
+.cal-memo-box { margin-top: 0.875rem; }
+.cal-memo-box textarea { margin-bottom: 0.5rem; }
+
+.cal-pane.hidden,
+.hidden { display: none !important; }
+
+.pane-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+}
+
+/* =========================== 13) قالب‌ها ================================== */
+.tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.625rem, 1fr));
+  gap: 0.875rem;
+}
+.tpl-card {
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.875rem;
+  padding: 1.125rem;
+  cursor: default;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.tpl-card:hover {
+  transform: translateY(-0.125rem);
+  box-shadow: var(--shadow);
+  border-color: var(--line);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.tpl-icon {
+  font-size: 1.875rem;
+  line-height: 1.2;
+}
+.tpl-name {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.tpl-desc {
+  font-size: 0.78125rem;
+  color: var(--ink2);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.tpl-badge {
+  font-size: 0.65625rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 99px;
+  padding: 0.0625rem 0.5rem;
+  align-self: flex-start;
+}
+.tpl-actions {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+/* ========================== 14) گاوصندوق ================================== */
+.vault-card { max-width: 32.5rem; }
+
+.vault-warning {
+  background: var(--warn-bg);
+  border: 0.0625rem solid var(--warn);
+  border: 0.0625rem solid color-mix(in srgb, var(--warn) 40%, transparent);
+  color: var(--warn);
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.78125rem;
+  margin: 0.625rem 0;
+  line-height: 1.9;
+}
+
+.vault-add {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.625rem;
+}
+.vault-add .btn { justify-content: center; }
+.vault-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sec-list {
+  margin-top: 0.875rem;
+  display: grid;
+  gap: 0.625rem;
+}
+.sec-item {
+  background: var(--surface);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.625rem;
+  align-items: center;
+}
+.sec-title {
+  font-weight: 700;
+  font-size: 0.875rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sec-actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+.sec-value {
+  direction: ltr;
+  text-align: left;
+  font-family: 'Courier New', monospace;
+  background: var(--surface2);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  word-break: break-all;
+  user-select: all;
+}
+.sec-note {
+  font-size: 0.75rem;
+  color: var(--ink3);
+  margin-top: 0.375rem;
+  overflow-wrap: anywhere;
+}
+
+/* ========================== 15) تنظیمات =================================== */
+.set-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.875rem;
+}
+.set-pane { animation: viewIn .18s ease; }
+.set-row {
+  margin-bottom: 0.5rem;
+  max-width: 21.25rem;
+}
+
+.shortcut-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 0.0625rem dashed var(--line);
+  font-size: 0.8125rem;
+  align-items: center;
+}
+.shortcut-row:last-child { border-bottom: none; }
+
+/* ============================ 16) مودال =================================== */
+#modal-root .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 25, .5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity .18s ease;
+  padding: 1.125rem;
+}
+.modal-backdrop.show { opacity: 1; }
+
+.modal {
+  background: var(--surface);
+  border-radius: 1rem;
+  padding: 1.375rem 1.5rem;
+  width: min(27.5rem, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(0.875rem) scale(.98);
+  transition: transform .18s ease;
+}
+.show .modal { transform: none; }
+.modal.wide { width: min(38.75rem, 100%); }
+
+.modal-title {
+  font-weight: 700;
+  font-size: 1.03125rem;
+  margin-bottom: 0.625rem;
+  color: var(--ink);
+}
+.modal-title.danger { color: var(--danger); }
+.modal-body {
+  font-size: 0.84375rem;
+  color: var(--ink2);
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: 0.375rem 0;
+}
+.picker-item {
+  text-align: start;
+  padding: 0.5625rem 0.75rem;
+  border-radius: 0.5625rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.84375rem;
+  color: var(--ink);
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background .15s ease, color .15s ease;
+}
+.picker-item:hover { background: var(--surface2); }
+.picker-item.current {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ============================ 17) توست ==================================== */
+#toast-root {
+  position: fixed;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  inset-inline-start: 50%;   /* در RTL یعنی right:50% */
+  transform: translateX(50%); /* با half-width عنصر، دقیقاً وسط می‌شود */
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  width: max-content;
+  max-width: 90vw;
+  pointer-events: none;
+}
+.toast {
+  background: #1f2937;
+  color: #f9fafb;
+  padding: 0.625rem 1.125rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition: opacity .25s ease, transform .25s ease;
+  max-width: 80vw;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.toast.show {
+  opacity: 1;
+  transform: none;
+}
+.toast.ok { background: #14532d; }
+.toast.err { background: #7f1d1d; }
+
+/* ================== 18) سازنده قالب و منوها (مودال‌های JS) ================= */
+.builder-field {
+  display: flex;
+  gap: 0.375rem;
+  margin-bottom: 0.375rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.builder-field > .input {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+.builder-field > label,
+.builder-field > span {
+  font-size: 0.78125rem;
+  color: var(--ink2);
+  flex-shrink: 0;
+}
+
+.icon-picks {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.icon-pick {
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 0.5rem;
+  border: 0.0625rem solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: border-color .15s ease, background .15s ease;
+}
+.icon-pick:hover { border-color: var(--accent); }
+.icon-pick.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.color-picks {
+  display: flex;
+  gap: 0.3125rem;
+  flex-wrap: wrap;
+}
+.color-pick {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  border: 0.125rem solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.color-pick:hover { transform: scale(1.12); }
+.color-pick.active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.125rem var(--surface);
+}
+.color-pick.none {
+  background: linear-gradient(135deg, var(--surface2) 48%, var(--ink3) 48% 52%, var(--surface2) 52%);
+}
+
+/* منوی زمینه پوشه‌ها */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.menu-item {
+  text-align: start;
+  padding: 0.5625rem 0.75rem;
+  border-radius: 0.5625rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.84375rem;
+  color: var(--ink);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background .15s ease;
+}
+.menu-item:hover { background: var(--surface2); }
+.menu-item.danger { color: var(--danger); }
+.menu-item.danger:hover { background: var(--danger-soft); }
+
+/* ================ 19) اسکرول‌بار، فوکوس، انتخاب، کمکی‌ها ================== */
+::-webkit-scrollbar {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 99px;
+  border: 0.125rem solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--ink3); }
+
+::selection {
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* کمکی‌های متنی */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--surface2);
+  color: var(--ink2);
+  border-radius: 99px;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.6875rem;
+}
+.text-danger { color: var(--danger); }
+.strong { font-weight: 700; }
+.muted { color: var(--ink3); }
+
+/* ========================= 20) ریسپانسیو ================================== */
+
+/* ---- تبلت و پایین‌تر: منوی کشویی ---- */
+@media (max-width: 1024px) {
+  .sidebar {
+    position: fixed;
+    inset-inline-start: 0; /* در RTL یعنی سمت راست صفحه */
+    top: 0;
+    bottom: 0;
+    height: 100dvh;
+    width: min(20rem, 86vw);
+    transform: translateX(100%); /* بیرون از لبه راست */
+    visibility: hidden;
+    z-index: 40;
+    box-shadow: 0 0.75rem 3rem rgba(0, 0, 0, .3);
+    transition: transform .22s ease, visibility .22s ease;
+    background: var(--surface);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .sidebar-close { display: inline-flex; }
+  .menu-btn { display: inline-flex; }
+  .btn-new-top { display: none; }
+  .fab { display: flex; }
+}
+
+/* ---- پهنای متوسط: ستون‌های داشبورد تک‌ستونه ---- */
+@media (max-width: 900px) {
+  .dash-quick { grid-template-columns: 1fr; }
+  .dash-cols { grid-template-columns: 1fr; }
+}
+
+/* ---- ویرایشگر: پنل کناری زیر محتوا ---- */
+@media (max-width: 1100px) {
+  .ed-body { flex-direction: column; }
+  .ed-side { width: 100%; }
+}
+
+/* ---- موبایل ---- */
+@media (max-width: 760px) {
+  .cal-cell { min-height: 2.75rem; }
+  .cal-d { font-size: 0.75rem; }
+  .cal-dots { display: none; }
+  .cal-week span { padding: 0.25rem 0; }
+}
+
+@media (max-width: 640px) {
+  .topbar { padding-inline: 0.875rem; gap: 0.5rem; }
+  .views { padding: 1rem 0.875rem 5.625rem; }
+
+  .dash-greeting { font-size: 1.25rem; }
+  .stat-card { padding: 0.625rem 1rem; min-width: 4.5rem; flex: 1; }
+
+  .list-title { font-size: 1.1875rem; }
+  .list-head { align-items: flex-start; }
+
+  /* جلوگیری از زوم خودکار iOS هنگام فوکوس ورودی */
+  .input,
+  .ed-tag-input { font-size: 1rem; }
+
+  .ed-content { padding: 1rem; font-size: 0.875rem; }
+  .ed-toolbar { top: 4rem; }
+
+  .quick-note-actions .btn { flex: 1; justify-content: center; }
+
+  .cal-task-add { flex-wrap: wrap; }
+  .cal-task-add #task-input { flex: 1 1 100%; }
+
+  .modal { padding: 1.125rem; }
+  .modal-actions .btn { flex: 1; justify-content: center; }
+
+  .toast { max-width: 92vw; }
+}
+
+/* ============================ 21) چاپ ===================================== */
+@media print {
+  .sidebar,
+  .sidebar-backdrop,
+  .topbar,
+  .ed-toolbar,
+  .ed-meta,
+  .editor-top,
+  .ed-status,
+  .ed-side,
+  .fab,
+  .batchbar,
+  .list-tools,
+  #toast-root,
+  #modal-root {
+    display: none !important;
+  }
+
+  .app { display: block; }
+  .view { display: none !important; }
+  .view.active { display: block !important; }
+
+  body { background: #fff; color: #000; }
+
+  .views { padding: 0; max-width: none; }
+
+  .ed-content {
+    border: none;
+    min-height: auto;
+    padding: 0;
+    font-size: 12pt;
+    line-height: 1.9;
+  }
+  .ed-title {
+    font-size: 18pt;
+    background: none !important;
+    border-bottom: none;
+    padding: 0;
+  }
+  .ed-content a.attachment {
+    background: none;
+    border: 0.5pt solid #999;
+    color: #000;
+  }
+  .ed-content pre.code-block {
+    background: #f3f4f6;
+    color: #111;
+    border: 0.5pt solid #ccc;
+  }
+}
+
+/* ====================== 22) کاهش حرکت (دسترس‌پذیری) ======================= */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفترچه آفلاین — یادداشت‌های شخصی</title>
+<meta name="description" content="دفترچه یادداشت شخصیِ کاملاً آفلاین؛ داده‌ها فقط روی دستگاه شما ذخیره می‌شوند.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-32.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="دفترچه آفلاین">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===== نوار کناری (در دسکتاپ سمت راست) ===== -->
+  <aside class="sidebar" id="sidebar" aria-label="پیمایش اصلی">
+    <div class="sidebar-head">
+      <div class="brand">
+        <img class="brand-icon" src="./icons/icon-192.png" alt="دفترچه آفلاین" width="38" height="38">
+        <div>
+          <div class="brand-name">دفترچه آفلاین</div>
+          <div class="brand-sub">داده‌ها فقط روی همین دستگاه</div>
+        </div>
+      </div>
+      <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="بستن منو">✕</button>
+    </div>
+
+    <button class="btn btn-primary sidebar-new" id="btn-new-note" title="یادداشت جدید">＋ یادداشت جدید</button>
+
+    <nav class="sidebar-nav">
+      <button class="side-link" data-nav="dashboard"><span class="side-ico">🏠</span> داشبورد</button>
+      <button class="side-link" data-nav="search"><span class="side-ico">🔍</span> جستجو</button>
+      <button class="side-link" data-nav="calendar"><span class="side-ico">📅</span> تقویم و کارها</button>
+      <button class="side-link" data-nav="templates"><span class="side-ico">🧩</span> قالب‌ها</button>
+      <button class="side-link" data-nav="vault"><span class="side-ico">🔒</span> گاوصندوق رمزها</button>
+      <button class="side-link" data-nav="settings"><span class="side-ico">⚙️</span> تنظیمات</button>
+    </nav>
+
+    <div class="side-section">
+      <div class="side-title">یادداشت‌ها</div>
+      <button class="side-link" data-nav="all"><span class="side-ico">📄</span> همه یادداشت‌ها <span class="count" id="count-all">۰</span></button>
+      <button class="side-link" data-nav="favorites"><span class="side-ico">⭐</span> علاقه‌مندی‌ها <span class="count" id="count-fav">۰</span></button>
+      <button class="side-link" data-nav="archive"><span class="side-ico">📦</span> بایگانی <span class="count" id="count-archive">۰</span></button>
+      <button class="side-link" data-nav="trash"><span class="side-ico">🗑️</span> سطل بازیافت <span class="count" id="count-trash">۰</span></button>
+    </div>
+
+    <div class="side-section side-section-folders">
+      <div class="side-title">پوشه‌ها <button class="icon-btn sm" id="btn-add-folder" title="پوشه جدید">＋</button></div>
+      <div class="tree" id="folders-tree"><!-- ساخت پویا با js/sidebar.js --></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <a class="side-link" href="./guide.html" target="_blank" rel="noopener"><span class="side-ico">📘</span> راهنمای نصب و استفاده</a>
+      <div class="storage-line" id="storage-line" title="مصرف حافظه">
+        <div class="storage-bar"><i id="storage-fill"></i></div>
+        <span id="storage-text">—</span>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <!-- ===== بخش اصلی ===== -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="btn-menu" aria-label="باز کردن منو">☰</button>
+      <h1 class="topbar-title" id="topbar-title">داشبورد</h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-theme" title="حالت روشن / تاریک">🌙</button>
+        <button class="btn btn-primary btn-new-top" id="btn-new-note-top">＋ جدید</button>
+      </div>
+    </header>
+
+    <div class="views" id="views">
+
+      <!-- ===== داشبورد ===== -->
+      <section class="view" data-view="dashboard" id="view-dashboard">
+        <div class="dash-hero">
+          <div>
+            <div class="dash-greeting" id="dash-greeting">سلام 👋</div>
+            <div class="dash-date" id="dash-date">—</div>
+          </div>
+          <div class="dash-stats">
+            <div class="stat-card"><div class="stat-num" id="stat-notes">۰</div><div class="stat-lbl">یادداشت</div></div>
+            <div class="stat-card"><div class="stat-num" id="stat-folders">۰</div><div class="stat-lbl">پوشه</div></div>
+            <div class="stat-card"><div class="stat-num" id="stat-tasks">۰</div><div class="stat-lbl">کارِ امروز</div></div>
+          </div>
+        </div>
+
+        <div class="dash-quick">
+          <div class="card quick-note-card">
+            <div class="card-title">یادداشت سریع</div>
+            <textarea id="quick-note" class="input" rows="3" placeholder="چیزی بنویسید و ذخیره کنید…"></textarea>
+            <div class="quick-note-actions">
+              <button class="btn btn-primary" id="quick-note-save">ذخیره سریع</button>
+              <span class="hint">در پوشه «یادداشت‌های سریع» ذخیره می‌شود</span>
+            </div>
+          </div>
+          <div class="quick-actions">
+            <button class="btn" id="qa-new-note">📝 یادداشت جدید</button>
+            <button class="btn" id="qa-new-template">🧩 از قالب</button>
+            <button class="btn" id="qa-new-task">📅 کار جدید</button>
+            <button class="btn" id="qa-backup">💾 پشتیبان‌گیری</button>
+          </div>
+        </div>
+
+        <div class="dash-cols">
+          <div class="card">
+            <div class="card-title">کارهای امروز <button class="link-btn" id="dash-tasks-more">همه</button></div>
+            <div id="dash-tasks" class="dash-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">کارهای آینده</div>
+            <div id="dash-upcoming" class="dash-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">نوشته‌های سنجاق‌شده</div>
+          <div id="dash-pinned" class="dash-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">آخرین یادداشت‌ها</div>
+          <div id="dash-recent" class="dash-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">پوشه‌ها</div>
+          <div id="dash-folders" class="dash-folders"></div>
+        </div>
+      </section>
+
+      <!-- ===== فهرست یادداشت‌ها (همه / پوشه / علاقه‌مندی / بایگانی / سطل) ===== -->
+      <section class="view" data-view="list" id="view-list">
+        <div class="list-head">
+          <div>
+            <h2 class="list-title" id="list-title">یادداشت‌ها</h2>
+            <div class="list-meta" id="list-count">—</div>
+          </div>
+          <div class="list-tools">
+            <select class="input select" id="list-sort" title="ترتیب">
+              <option value="updated-desc">آخرین ویرایش</option>
+              <option value="created-desc">جدیدترین</option>
+              <option value="created-asc">قدیمی‌ترین</option>
+              <option value="title">عنوان (الفبا)</option>
+            </select>
+            <button class="btn" id="list-select-btn">انتخاب چندتایی</button>
+          </div>
+        </div>
+        <div class="batchbar hidden" id="list-batchbar">
+          <span id="list-batch-count">۰ مورد انتخاب شد</span>
+          <button class="btn sm" id="batch-move">انتقال به پوشه…</button>
+          <button class="btn sm" id="batch-pin">سنجاق / برداشتن سنجاق</button>
+          <button class="btn sm" id="batch-restore">بازگردانی</button>
+          <button class="btn sm btn-danger" id="batch-delete">حذف</button>
+          <button class="btn sm" id="batch-cancel">لغو</button>
+        </div>
+        <div id="list-items" class="note-list"></div>
+        <div id="list-empty" class="empty-state hidden">
+          <div class="empty-ico">🗒️</div>
+          <div class="empty-title">هنوز چیزی اینجا نیست</div>
+          <div class="empty-text">با دکمه «یادداشت جدید» اولین یادداشت را بسازید.</div>
+        </div>
+      </section>
+
+      <!-- ===== ویرایشگر ===== -->
+      <section class="view" data-view="editor" id="view-editor">
+        <div class="editor-top">
+          <button class="icon-btn" id="ed-back" title="بازگشت">→</button>
+          <div class="ed-actions">
+            <button class="btn sm" id="ed-copy-text" title="کپی متن کامل">کپی متن</button>
+            <button class="btn sm" id="ed-duplicate" title="ساخت کپی از این یادداشت">کپی یادداشت</button>
+            <button class="btn sm" id="ed-move" title="انتقال به پوشه دیگر">انتقال</button>
+            <button class="btn sm" id="ed-export" title="خروجی TXT / HTML / چاپ و PDF">خروجی ▾</button>
+            <button class="icon-btn" id="ed-archive" title="بایگانی">📦</button>
+            <button class="icon-btn" id="ed-delete" title="حذف به سطل بازیافت">🗑️</button>
+          </div>
+        </div>
+
+        <input class="ed-title" id="ed-title" type="text" placeholder="عنوان یادداشت…" autocomplete="off">
+
+        <div class="ed-meta">
+          <select class="input select" id="ed-folder" title="پوشه"></select>
+          <div class="ed-tags" id="ed-tags"></div>
+          <input class="input ed-tag-input" id="ed-tag-input" type="text" placeholder="برچسب + Enter" list="tags-list">
+          <datalist id="tags-list"></datalist>
+          <div class="ed-colors" id="ed-colors"></div>
+          <button class="icon-btn" id="ed-pin" title="سنجاق به علاقه‌مندی‌ها">📌</button>
+          <button class="icon-btn" id="ed-side-toggle" title="پنل اطلاعات">ℹ️</button>
+        </div>
+
+        <div class="ed-toolbar" id="ed-toolbar">
+          <button class="icon-btn" data-cmd="bold" title="ضخیم (Ctrl+B)"><b>B</b></button>
+          <button class="icon-btn" data-cmd="italic" title="مورب (Ctrl+I)"><i>I</i></button>
+          <button class="icon-btn" data-cmd="underline" title="زیرخط (Ctrl+U)"><u>U</u></button>
+          <span class="tb-sep"></span>
+          <button class="icon-btn tb-h" data-block="h1" title="عنوان ۱">H۱</button>
+          <button class="icon-btn tb-h" data-block="h2" title="عنوان ۲">H۲</button>
+          <button class="icon-btn tb-h" data-block="h3" title="عنوان ۳">H۳</button>
+          <button class="icon-btn" data-block="p" title="متن معمولی">¶</button>
+          <span class="tb-sep"></span>
+          <button class="icon-btn" data-block="ul" title="فهرست نقطه‌ای">•≡</button>
+          <button class="icon-btn" data-block="ol" title="فهرست شماره‌دار">۱≡</button>
+          <button class="icon-btn" data-block="cl" title="چک‌لیست">☑</button>
+          <button class="icon-btn" data-block="quote" title="نقل‌قول">❝</button>
+          <span class="tb-sep"></span>
+          <button class="icon-btn" data-block="code" title="بلوک کد">&lt;/&gt;</button>
+          <button class="icon-btn" data-block="hr" title="خط جداکننده">—</button>
+          <button class="icon-btn" data-block="details" title="بخش تاشو">▼⇕</button>
+          <button class="icon-btn" data-block="table" title="جدول">▦</button>
+          <button class="icon-btn" data-block="link" title="پیوند">🔗</button>
+          <span class="tb-sep"></span>
+          <button class="icon-btn" data-block="image" title="درج تصویر">🖼️</button>
+          <button class="icon-btn" data-block="file" title="پیوست فایل">📎</button>
+        </div>
+
+        <div class="ed-body">
+          <div class="ed-main">
+            <div class="ed-content" id="ed-content" contenteditable="true" spellcheck="false" data-ph="متن یادداشت را اینجا بنویسید…"></div>
+            <div class="ed-status">
+              <span id="ed-save-status">—</span>
+              <span class="tb-dot">·</span>
+              <span id="ed-stats">۰ کلمه</span>
+              <span class="tb-dot">·</span>
+              <span id="ed-dates">—</span>
+            </div>
+          </div>
+
+          <aside class="ed-side hidden" id="ed-side">
+            <div class="ed-side-box">
+              <div class="card-title">پیوست‌ها</div>
+              <div id="ed-attachments" class="att-list"></div>
+              <button class="btn sm" id="ed-add-attachment">＋ افزودن پیوست</button>
+              <input type="file" id="ed-file-input" multiple class="hidden">
+            </div>
+            <div class="ed-side-box">
+              <div class="card-title">یادداشت‌های زیرین</div>
+              <div id="ed-subnotes" class="subnote-list"></div>
+              <button class="btn sm" id="ed-add-subnote">＋ یادداشت زیرین</button>
+            </div>
+            <div class="ed-side-box">
+              <div class="card-title">تاریخچه نسخه‌ها</div>
+              <div id="ed-history" class="hist-list"></div>
+            </div>
+            <div class="ed-side-box">
+              <div class="card-title">اطلاعات</div>
+              <div id="ed-info" class="ed-info"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===== جستجو ===== -->
+      <section class="view" data-view="search" id="view-search">
+        <div class="search-head">
+          <input class="input search-input" id="search-input" type="search" placeholder="جستجو در عنوان، متن، پوشه و برچسب… (Ctrl+K)" autocomplete="off">
+          <div class="search-filters">
+            <select class="input select" id="search-folder"><option value="">همه پوشه‌ها</option></select>
+            <select class="input select" id="search-tag"><option value="">همه برچسب‌ها</option></select>
+            <select class="input select" id="search-datefield"><option value="updatedAt">تاریخ ویرایش</option><option value="createdAt">تاریخ ساخت</option></select>
+            <input class="input" type="date" id="search-from" title="از تاریخ">
+            <input class="input" type="date" id="search-to" title="تا تاریخ">
+            <label class="chk"><input type="checkbox" id="search-pinned"> فقط سنجاق‌شده</label>
+            <select class="input select" id="search-sort">
+              <option value="updated-desc">آخرین ویرایش</option>
+              <option value="created-desc">جدیدترین</option>
+              <option value="title">عنوان</option>
+            </select>
+          </div>
+          <div class="list-meta" id="search-count"></div>
+        </div>
+        <div id="search-results" class="note-list"></div>
+        <div id="search-empty" class="empty-state hidden">
+          <div class="empty-ico">🔍</div>
+          <div class="empty-title">نتیجه‌ای پیدا نشد</div>
+          <div class="empty-text">عبارت دیگری را امتحان کنید یا فیلترها را تغییر دهید.</div>
+        </div>
+      </section>
+
+      <!-- ===== تقویم و کارها ===== -->
+      <section class="view" data-view="calendar" id="view-calendar">
+        <div class="cal-tabs">
+          <button class="btn sm tab active" data-caltab="month">تقویم ماه</button>
+          <button class="btn sm tab" data-caltab="today">امروز</button>
+          <button class="btn sm tab" data-caltab="upcoming">آینده</button>
+          <div class="cal-tabs-end">
+            <button class="btn sm" id="cal-remind-toggle" title="یادآور درون‌برنامه‌ای">🔔 یادآور: خاموش</button>
+          </div>
+        </div>
+
+        <div class="cal-wrap" id="cal-pane-month">
+          <div class="cal-head">
+            <div class="cal-title" id="cal-title">—</div>
+            <div class="cal-nav">
+              <button class="icon-btn" id="cal-prev" title="ماه قبل">‹</button>
+              <button class="btn sm" id="cal-today">امروز</button>
+              <button class="icon-btn" id="cal-next" title="ماه بعد">›</button>
+              <button class="btn sm" id="cal-toggle" title="تقویل شمسی / میلادی">شمسی / میلادی</button>
+            </div>
+          </div>
+          <div class="cal-week" id="cal-weekdays"></div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <div class="cal-pane hidden" id="cal-pane-today">
+          <h2 class="pane-title" id="cal-today-title">کارهای امروز</h2>
+          <div id="cal-today-list" class="dash-list"></div>
+        </div>
+
+        <div class="cal-pane hidden" id="cal-pane-upcoming">
+          <h2 class="pane-title">کارهای ۱۴ روز آینده</h2>
+          <div id="cal-upcoming-list" class="dash-list"></div>
+        </div>
+
+        <div class="cal-day hidden" id="cal-day">
+          <div class="cal-day-head">
+            <div class="cal-day-title" id="cal-day-title">—</div>
+            <button class="icon-btn" id="cal-day-close" title="بستن">✕</button>
+          </div>
+          <div class="cal-task-add">
+            <input class="input" id="task-input" type="text" placeholder="کار جدید برای این روز…">
+            <input class="input" id="task-time" type="time" title="ساعت (اختیاری)">
+            <button class="btn btn-primary" id="task-add">افزودن</button>
+          </div>
+          <div id="cal-tasks" class="cal-task-list"></div>
+          <div class="cal-memo-box">
+            <label class="lbl">یادداشت این روز</label>
+            <textarea class="input" id="cal-memo" rows="3" placeholder="یادداشتی برای این روز بنویسید…"></textarea>
+            <button class="btn sm" id="cal-memo-save">ذخیره یادداشت روز</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== قالب‌ها ===== -->
+      <section class="view" data-view="templates" id="view-templates">
+        <div class="list-head">
+          <div>
+            <h2 class="list-title">قالب‌ها</h2>
+            <div class="list-meta">با قالب، سریع‌تر یادداشت بسازید؛ قالب دلخواه هم می‌سازید.</div>
+          </div>
+          <button class="btn btn-primary" id="btn-new-template">＋ قالب جدید</button>
+        </div>
+        <div id="tpl-grid" class="tpl-grid"></div>
+      </section>
+
+      <!-- ===== گاوصندوق ===== -->
+      <section class="view" data-view="vault" id="view-vault">
+        <div class="list-head">
+          <div>
+            <h2 class="list-title">گاوصندوق رمزها</h2>
+            <div class="list-meta">ذخیره امن توکن‌ها و رمزها با رمزنگاری AES-GCM روی همین دستگاه</div>
+          </div>
+        </div>
+
+        <div id="vault-setup" class="card vault-card hidden">
+          <div class="card-title">راه‌اندازی گاوصندوق</div>
+          <p class="hint">یک رمز اصلی انتخاب کنید تا محتوای گاوصندوق با آن رمزنگاری شود. مقدار رمزها هرگز از دستگاه خارج نمی‌شود.</p>
+          <div class="vault-warning">⚠️ اگر رمز اصلی را فراموش کنید، محتوای گاوصندوق برای همیشه غیرقابل بازیافت است — هیچ راه بازیابی وجود ندارد.</div>
+          <label class="lbl">رمز اصلی</label>
+          <input class="input" type="password" id="vault-pw1" autocomplete="new-password">
+          <label class="lbl">تکرار رمز</label>
+          <input class="input" type="password" id="vault-pw2" autocomplete="new-password">
+          <button class="btn btn-primary" id="vault-setup-btn">راه‌اندازی گاوصندوق</button>
+        </div>
+
+        <div id="vault-lock" class="card vault-card hidden">
+          <div class="card-title">گاوصندوق قفل است 🔒</div>
+          <label class="lbl">رمز اصلی</label>
+          <input class="input" type="password" id="vault-pw" autocomplete="current-password">
+          <button class="btn btn-primary" id="vault-unlock-btn">باز کردن قفل</button>
+          <div class="hint" id="vault-lock-hint"></div>
+        </div>
+
+        <div id="vault-open" class="hidden">
+          <div class="card vault-card">
+            <div class="card-title">افزودن راز جدید</div>
+            <div class="vault-add">
+              <input class="input" id="sec-title" type="text" placeholder="عنوان (مثلاً: توکن GitHub — سرور شخصی)">
+              <input class="input" id="sec-value" type="password" placeholder="مقدار رمز / توکن">
+              <input class="input" id="sec-note" type="text" placeholder="توضیح (اختیاری)">
+              <button class="btn btn-primary" id="sec-add">ذخیره در گاوصندوق</button>
+            </div>
+            <div class="vault-toolbar">
+              <button class="btn sm" id="vault-lock-now">🔒 قفل کردن</button>
+              <button class="btn sm" id="vault-change-pw">تغییر رمز اصلی</button>
+            </div>
+          </div>
+          <div id="sec-list" class="sec-list"></div>
+        </div>
+      </section>
+
+      <!-- ===== تنظیمات ===== -->
+      <section class="view" data-view="settings" id="view-settings">
+        <div class="list-head">
+          <div>
+            <h2 class="list-title">تنظیمات</h2>
+          </div>
+        </div>
+        <div class="set-tabs">
+          <button class="btn sm tab active" data-settab="appearance">نمایش</button>
+          <button class="btn sm tab" data-settab="backup">پشتیبان‌گیری</button>
+          <button class="btn sm tab" data-settab="storage">حافظه و پیوست‌ها</button>
+          <button class="btn sm tab" data-settab="security">امنیت</button>
+          <button class="btn sm tab" data-settab="about">درباره و میان‌برها</button>
+        </div>
+
+        <div class="set-pane" id="set-appearance">
+          <div class="card">
+            <div class="card-title">پوسته</div>
+            <div class="set-row">
+              <select class="input select" id="set-theme">
+                <option value="light">روشن</option>
+                <option value="dark">تاریک</option>
+                <option value="system">هماهنگ با سیستم</option>
+              </select>
+            </div>
+            <div class="card-title">اندازه فونت</div>
+            <div class="set-row">
+              <select class="input select" id="set-fs">
+                <option value="s">کوچک</option>
+                <option value="n" selected>متوسط</option>
+                <option value="l">بزرگ</option>
+              </select>
+            </div>
+            <div class="card-title">تقویم</div>
+            <div class="set-row">
+              <select class="input select" id="set-cal">
+                <option value="jalali" selected>شمسی (جلالی)</option>
+                <option value="gregorian">میلادی</option>
+              </select>
+              <span class="hint">تاریخ‌ها همیشه به‌صورت استاندارد ذخیره می‌شوند و نمایش بین دو تقویم قابل تغییر است.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-pane hidden" id="set-backup">
+          <div id="settings-backup"><!-- mount با js/backup.js --></div>
+        </div>
+
+        <div class="set-pane hidden" id="set-storage">
+          <div class="card">
+            <div class="card-title">مصرف حافظه</div>
+            <div id="storage-info" class="ed-info"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">مدیریت پیوست‌ها</div>
+            <div id="storage-attachments" class="att-list"></div>
+          </div>
+        </div>
+
+        <div class="set-pane hidden" id="set-security">
+          <div class="card">
+            <div class="card-title">حریم خصوصی</div>
+            <p class="hint">همه داده‌ها فقط در همین مرورگر (IndexedDB) ذخیره می‌شوند و هیچ درخواستی به اینترنت ارسال نمی‌شود. رمزهای گاوصندوق با AES-GCM رمزنگاری می‌شوند.</p>
+            <div class="vault-warning">⚠️ اگر داده‌های مرورگر این وب‌سایت را پاک کنید، همه یادداشت‌ها حذف می‌شوند. پیش از پاک‌سازی، از بخش «پشتیبان‌گیری» خروجی بگیرید.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">مناطق خطر</div>
+            <button class="btn btn-danger" id="btn-clear-data">پاک‌سازی کامل همه داده‌ها</button>
+            <p class="hint">حذف نهایی همه یادداشت‌ها، پوشه‌ها، پیوست‌ها و تنظیمات؛ با تأیید دو مرحله‌ای.</p>
+          </div>
+        </div>
+
+        <div class="set-pane hidden" id="set-about">
+          <div class="card">
+            <div class="card-title">میان‌برهای صفحه‌کلید</div>
+            <div id="shortcuts-list" class="ed-info"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">درباره</div>
+            <div class="ed-info">
+              <div>دفترچه آفلاین — نسخه ۱.۰.۰</div>
+              <div>دفترچه یادداشت شخصی، کاملاً آفلاین و بدون هیچ سرور</div>
+              <div class="hint">مستقل از هر سرویس ابری؛ بدون CDN، بدون فونت خارجی، بدون API</div>
+              <div style="margin-top:8px"><a class="link-btn" href="./guide.html" target="_blank" rel="noopener">راهنمای نصب و استفاده ←</a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="fab" id="fab-new" aria-label="یادداشت جدید">＋</button>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script src="./js/utils.js"></script>
+<script src="./js/db.js"></script>
+<script src="./js/jalali.js"></script>
+<script src="./js/zip.js"></script>
+<script src="./js/vault.js"></script>
+<script src="./js/templates.js"></script>
+<script src="./js/sidebar.js"></script>
+<script src="./js/list.js"></script>
+<script src="./js/search.js"></script>
+<script src="./js/calendar.js"></script>
+<script src="./js/backup.js"></script>
+<script src="./js/settings.js"></script>
+<script src="./js/editor.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

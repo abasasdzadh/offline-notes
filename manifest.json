@@ -1,0 +1,26 @@
+{
+  "name": "دفترچه آفلاین — یادداشت‌های شخصی",
+  "short_name": "دفترچه آفلاین",
+  "description": "دفترچه یادداشت شخصیِ کاملاً آفلاین؛ داده‌ها فقط روی دستگاه شما.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "یادداشت جدید",
+      "short_name": "جدید",
+      "url": "./?new=1",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
