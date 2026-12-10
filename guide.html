@@ -126,5 +126,13 @@ footer { margin-top: 42px; text-align:center; color: var(--ink3); font-size: 14p
     <div style="margin-top:10px">دفترچه آفلاین — نسخه ۲.۰.۰ · تم مشکی و سفید</div>
   </footer>
 </div>
+<script>
+/* ثبت Service Worker — پشتیبانی کامل آفلاین از همین صفحه نیز */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function (err) {
+    console.warn('Service Worker registration failed:', err);
+  });
+}
+</script>
 </body>
 </html>

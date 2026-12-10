@@ -1,6 +1,6 @@
 /* sw.js — Service Worker: کش کامل منابع برای اجرای صددرصدی آفلاین */
 'use strict';
-const VERSION = 'ofn-v2.0.0';
+const VERSION = 'ofn-v2.0.1';
 const CORE_CACHE = VERSION + '-core';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -26,9 +26,9 @@ const PRECACHE = [
   './js/settings.js',
   './js/editor.js',
   './js/app.js',
-  './fonts/Vazirmatn-Regular.woff2',
-  './fonts/Vazirmatn-Medium.woff2',
-  './fonts/Vazirmatn-Bold.woff2',
+  './fonts/Vazirmatn-Regular.woff2?v=2',
+  './fonts/Vazirmatn-Medium.woff2?v=2',
+  './fonts/Vazirmatn-Bold.woff2?v=2',
   './icons/icon-32.png',
   './icons/icon-180.png',
   './icons/icon-192.png',
@@ -38,7 +38,18 @@ const PRECACHE = [
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CORE_CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(CORE_CACHE).then(async c => {
+      /* نصب هر منبع جداگانه با cache:'reload' — هیچ پاسخ کهنه یا 404 از کش HTTP مرورگر ذخیره نمی‌شود،
+         و خطای یک فایل، نصب بقیه را از کار نمی‌اندازد */
+      await Promise.allSettled(
+        PRECACHE.map(u =>
+          fetch(new Request(u, { cache: 'reload' })).then(res => {
+            if (!res.ok) throw new Error(u + ' -> ' + res.status);
+            return c.put(u, res.clone());
+          })
+        )
+      );
+    }).then(() => self.skipWaiting())
   );
 });
 
