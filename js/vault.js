@@ -32,6 +32,7 @@ const Vault = (() => {
     const verifier = await encJson(key, { v: 'vault-ok-v1' });
     await DB.put('encryptedSecrets', { id: 'meta', salt: b64(salt), iterations: ITER, verifier });
     _key = key;
+    armIdleLock();
     return true;
   }
 
@@ -43,11 +44,31 @@ const Vault = (() => {
       const v = await decJson(key, m.verifier);
       if (v.v !== 'vault-ok-v1') throw new Error('bad-password');
       _key = key;
+      armIdleLock();
       return true;
     } catch (e) { throw new Error('bad-password'); }
   }
 
-  function lock() { _key = null; }
+  function lock() { _key = null; stopIdleLock(); renderIfActive(); }
+
+  /* ===== قفل خودکار بعد از ۵ دقیقه بی‌کاری ===== */
+  let idleTimer = null;
+  const IDLE_MS = 5 * 60 * 1000;
+  function armIdleLock() {
+    stopIdleLock();
+    if (!_key) return;
+    idleTimer = setTimeout(() => {
+      if (_key) { _key = null; renderIfActive(); U.toast('گاوصندوق بعد از ۵ دقیقه بی‌کاری قفل شد', 'ok'); }
+    }, IDLE_MS);
+  }
+  function stopIdleLock() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; } }
+  function renderIfActive() {
+    try {
+      if (App.state && App.state.view === 'vault' && typeof render === 'function') render();
+    } catch (_) {}
+  }
+  ['mousedown', 'keydown', 'touchstart', 'visibilitychange'].forEach(ev =>
+    document.addEventListener(ev, () => { if (_key) armIdleLock(); else stopIdleLock(); }, { passive: true }));
 
   async function add({ title, value, note = '' }) {
     if (!_key) throw new Error('locked');

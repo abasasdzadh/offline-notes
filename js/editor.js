@@ -854,6 +854,7 @@ window.Editor = (() => {
       '<div class="modal-title">خروجی یادداشت</div>' +
       '<div class="modal-body export-actions">' +
       '<button class="btn" data-exp="txt">' + Ico('doc') + ' خروجی TXT</button>' +
+      '<button class="btn" data-exp="md">' + Ico('code') + ' خروجی Markdown</button>' +
       '<button class="btn" data-exp="html">' + Ico('globe') + ' خروجی HTML</button>' +
       '<button class="btn" data-exp="print">' + Ico('print') + ' چاپ / ذخیره PDF</button>' +
       '</div>' +
@@ -867,6 +868,15 @@ window.Editor = (() => {
           const cur = collectNote();
           U.download(safeName(cur.title) + '.txt', cur.plainText);
           U.toast('فایل TXT دانلود شد ✓', 'ok');
+        } else if (kind === 'md') {
+          const cur = collectNote();
+          b.disabled = true;
+          try {
+            const md = '# ' + (cur.title || 'بی‌عنوان') + '\n\n' + htmlToMarkdown(el.content.innerHTML);
+            U.download(safeName(cur.title) + '.md', md);
+            U.toast('فایل Markdown دانلود شد ✓', 'ok');
+          } catch (_) { U.toast('ساخت خروجی Markdown ناموفق بود', 'err'); }
+          b.disabled = false;
         } else if (kind === 'html') {
           const cur = collectNote();
           b.disabled = true;
@@ -923,7 +933,88 @@ window.Editor = (() => {
       '</style></head><body><h1>' + safeTitle + '</h1>' + holder.innerHTML + '</body></html>';
   }
 
-  /* ===== اتصال رویدادها (یک‌بار) ===== */
+  /* ===== مبدل HTML → Markdown (خروجی .md) ===== */
+  function htmlToMarkdown(contentHtml) {
+    const holder = document.createElement('div');
+    holder.innerHTML = contentHtml || '';
+    holder.querySelectorAll('[data-attach]').forEach(n => n.remove());
+
+    function inline(node) {
+      if (!node) return '';
+      if (node.nodeType === 3) return node.nodeValue || '';
+      if (node.nodeType !== 1) return '';
+      const t = node.tagName;
+      if (t === 'BR') return '\n';
+      const inner = node.childNodes.length ? Array.from(node.childNodes).map(inline).join('') : '';
+      if (t === 'STRONG' || t === 'B') return '**' + inner + '**';
+      if (t === 'EM' || t === 'I') return '*' + inner + '*';
+      if (t === 'CODE') return '`' + inner + '`';
+      if (t === 'A') return '[' + inner + '](' + (node.getAttribute('href') || '') + ')';
+      return inner;
+    }
+
+    function listMd(listNode, indent) {
+      const pad = '  '.repeat(indent);
+      const ordered = listNode.tagName === 'OL';
+      const isCl = !!(listNode.classList && listNode.classList.contains('checklist'));
+      const lines = [];
+      let i = 1;
+      Array.from(listNode.children).forEach(li => {
+        if (li.tagName !== 'LI') return;
+        const mark = isCl ? (li.dataset.checked === '1' ? '- [x] ' : '- [ ] ')
+          : ordered ? (i + '. ') : '- ';
+        i++;
+        let txt = '';
+        Array.from(li.childNodes).forEach(ch => {
+          if (ch.nodeType === 1 && (ch.tagName === 'UL' || ch.tagName === 'OL')) txt += '\n' + listMd(ch, indent + 1);
+          else txt += inline(ch);
+        });
+        lines.push(pad + mark + txt.trim());
+      });
+      return lines.join('\n');
+    }
+
+    function tableMd(tbl) {
+      const rows = Array.from(tbl.querySelectorAll('tr'));
+      if (!rows.length) return '';
+      const cells = r => Array.from(r.querySelectorAll('th,td')).map(c => (c.textContent || '').trim().replace(/\|/g, '\\|'));
+      const head = cells(rows[0]);
+      const lines = ['| ' + head.join(' | ') + ' |', '| ' + head.map(() => '---').join(' | ') + ' |'];
+      for (const r of rows.slice(1)) lines.push('| ' + cells(r).join(' | ') + ' |');
+      return lines.join('\n');
+    }
+
+    const out = [];
+    function walk(container) {
+      Array.from(container.childNodes).forEach(node => {
+        if (node.nodeType === 3) { const s = (node.nodeValue || '').trim(); if (s) out.push(s); return; }
+        if (node.nodeType !== 1) return;
+        const t = node.tagName;
+        if (t === 'UL' || t === 'OL') out.push(listMd(node, 0));
+        else if (t === 'H1') out.push('# ' + inline(node));
+        else if (t === 'H2') out.push('## ' + inline(node));
+        else if (t === 'H3' || t === 'H4') out.push('### ' + inline(node));
+        else if (t === 'BLOCKQUOTE') out.push('> ' + inline(node));
+        else if (t === 'PRE') out.push('```\n' + node.textContent + '\n```');
+        else if (t === 'HR') out.push('---');
+        else if (t === 'TABLE') out.push(tableMd(node));
+        else if (t === 'DETAILS') out.push('> ' + (node.textContent || '').replace(/\s*\n\s*/g, ' ').trim());
+        else if (t === 'DIV') walk(node);
+        else { const s = inline(node).trim(); if (s) out.push(s); }
+      });
+    }
+    walk(holder);
+    return out.join('\n\n');
+  }
+
+  /* ===== قلم‌بندی خودکار مارک‌داون در حین تایپ ===== */
+  const MD_RULES = [
+    { p: '#', block: 'h1' }, { p: '##', block: 'h2' }, { p: '###', block: 'h3' },
+    { p: '>', block: 'quote' },
+    { p: '-', list: 'ul' }, { p: '*', list: 'ul' },
+    { p: '1.', list: 'ol' }
+  ];
+
   function bindEvents() {
     /* نوار ابزار: جلوگیری از ازدست‌رفتن انتخاب متن با mousedown */
     el.toolbar.addEventListener('mousedown', e => {
@@ -944,6 +1035,81 @@ window.Editor = (() => {
     /* تایپ → ذخیره خودکار (بدون رندر مجدد محتوا) */
     el.title.addEventListener('input', () => { setStatusSaving(); scheduleSave(); });
     el.content.addEventListener('input', () => { setStatusSaving(); scheduleSave(); updateStats(); });
+
+    /* مارک‌داون سریع: «# » عنوان، «- »/«1. » فهرست، «> » نقل‌قول، «---» + Enter خط جداکننده */
+    el.content.addEventListener('keydown', e => {
+      if (e.isComposing || !noteId) return;
+      const isSpace = e.key === ' ', isEnter = e.key === 'Enter';
+      if (!isSpace && !isEnter) return;
+      const sel = window.getSelection();
+      if (!sel || !sel.isCollapsed || !sel.rangeCount) return;
+      let node = sel.getRangeAt(0).startContainer;
+      if (node.nodeType === 3) node = node.parentElement;
+      if (!node || !el.content.contains(node) || !node.closest) return;
+      const block = node.closest('p, h1, h2, h3, h4, h5, h6, li, blockquote, div');
+      if (block && block !== el.content && el.content.contains(block)) {
+        const text = (block.textContent || '').trim();
+        if (isSpace) {
+          const rule = MD_RULES.find(r => text === r.p);
+          if (!rule) return;
+          e.preventDefault();
+          const rng = sel.getRangeAt(0);
+          rng.selectNodeContents(block);
+          sel.removeAllRanges(); sel.addRange(rng);
+          try { document.execCommand('delete', false, null); } catch (_) {}
+          if (rule.block) {
+            formatBlock(rule.block);
+          } else {
+            try { document.execCommand(rule.list === 'ul' ? 'insertUnorderedList' : 'insertOrderedList', false, null); } catch (_) {}
+            afterStructural();
+          }
+          scheduleSave.now();
+        } else if (text === '---') {
+          e.preventDefault();
+          const rng = sel.getRangeAt(0);
+          rng.selectNodeContents(block);
+          sel.removeAllRanges(); sel.addRange(rng);
+          try { document.execCommand('delete', false, null); } catch (_) {}
+          try { document.execCommand('insertHorizontalRule', false, null); } catch (_) {}
+          afterStructural();
+          scheduleSave.now();
+        }
+        return;
+      }
+
+      /* حالت ریشهٔ محتوا: در یادداشت تازه، تایپ اول مستقیماً در ریشه می‌افتد */
+      if (node === el.content || node.parentElement === el.content) {
+        const rootText = Array.from(el.content.childNodes)
+          .filter(n => n.nodeType === 3)
+          .map(n => n.nodeValue || '').join('').trim();
+        const rule = isSpace ? MD_RULES.find(r => rootText === r.p)
+          : (rootText === '---' ? { block: 'hr' } : null);
+        if (!rule) return;
+        e.preventDefault();
+        Array.from(el.content.childNodes).forEach(n => {
+          if (n.nodeType === 3 && (n.nodeValue || '').trim()) n.remove();
+        });
+        let p = el.content.querySelector('p, h1, h2, h3, h4, h5, h6');
+        if (!p || (p.textContent || '').trim()) {
+          p = document.createElement('p');
+          el.content.insertBefore(p, el.content.firstChild);
+        }
+        el.content.focus();
+        const r2 = document.createRange();
+        r2.selectNodeContents(p); r2.collapse(true);
+        sel.removeAllRanges(); sel.addRange(r2);
+        if (rule.block === 'hr') {
+          try { document.execCommand('insertHorizontalRule', false, null); } catch (_) {}
+          afterStructural();
+        } else if (rule.block) {
+          formatBlock(rule.block);
+        } else {
+          try { document.execCommand(rule.list === 'ul' ? 'insertUnorderedList' : 'insertOrderedList', false, null); } catch (_) {}
+          afterStructural();
+        }
+        scheduleSave.now();
+      }
+    });
 
     /* چک‌لیست: جلوگیری از پرش مکان‌نما با mousedown و تغییر وضعیت با click */
     el.content.addEventListener('mousedown', e => {

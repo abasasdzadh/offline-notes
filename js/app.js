@@ -14,9 +14,12 @@ window.Settings = (() => {
     html.dataset.theme = t;
     html.dataset.fs = state.fs || 'n';
     const btn = U.$('#btn-theme');
-    if (btn) btn.innerHTML = Ico(t === 'dark' ? 'sun' : 'moon');
+    if (btn) {
+      btn.innerHTML = Ico((t === 'dark' || t === 'midnight') ? 'sun' : 'moon');
+      btn.title = 'پوسته فعلی: ' + ({ dark: 'مشکی و سفید', light: 'روشن', sepia: 'کاغذی', midnight: 'نیمه‌شب' }[t] || t) + ' — برای تغییر کلیک کنید';
+    }
     const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
+    if (meta) meta.setAttribute('content', ({ dark: '#000000', midnight: '#0b1020', sepia: '#f6f1e7', light: '#ffffff' })[t] || '#000000');
   }
   async function init() {
     loadLocal();
@@ -183,6 +186,8 @@ const App = (() => {
     $('#dash-recent').innerHTML = recent.length ? recent.map(noteCard).join('') : '<div class="mini-empty">هنوز یادداشتی نیست. اولین یادداشت را بسازید!</div>';
     $$('#dash-pinned .dash-note-card, #dash-recent .dash-note-card').forEach(el => el.onclick = () => openEditor(el.dataset.id));
 
+    renderActivity(live);
+
     /* پوشه‌ها */
     const fchips = folders.sort((a, b) => (a.order || 0) - (b.order || 0)).map(f => {
       const c = live.filter(n => n.folderId === f.id).length;
@@ -190,6 +195,51 @@ const App = (() => {
     }).join('');
     $('#dash-folders').innerHTML = fchips || '<div class="mini-empty">پوشه‌ای وجود ندارد.</div>';
     $$('#dash-folders .folder-chip').forEach(el => el.onclick = () => go('folder/' + el.dataset.fid));
+  }
+
+  /* ===== فعالیت ۷ روز اخیر + روزهای متوالی ===== */
+  function isoOf(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function renderActivity(live) {
+    const box = $('#dash-activity');
+    if (!box) return;
+    const today = new Date();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today); d.setDate(d.getDate() - i);
+      days.push({ iso: isoOf(d), dow: d.getDay(), count: 0, isToday: i === 0 });
+    }
+    const byDate = new Map(days.map(d => [d.iso, d]));
+    const dateSet = new Set();
+    for (const n of live) {
+      const iso = (n.updatedAt || '').slice(0, 10);
+      if (!iso) continue;
+      dateSet.add(iso);
+      const slot = byDate.get(iso);
+      if (slot) slot.count++;
+    }
+    const max = Math.max(1, ...days.map(d => d.count));
+    const dowLabel = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش']; /* getDay(): یکشنبه=۰ */
+    box.innerHTML = days.map(d =>
+      '<div class="act-col">' +
+        '<div class="act-track" title="' + U.faNum(d.count) + ' یادداشت">' +
+          '<div class="act-bar" style="height:' + Math.round((d.count / max) * 100) + '%"></div>' +
+        '</div>' +
+        '<span class="act-day' + (d.isToday ? ' today' : '') + '">' + dowLabel[d.dow] + '</span>' +
+      '</div>').join('');
+
+    /* روزهای متوالی — از امروز (یا دیروز اگر امروز هنوز فعالیتی نبوده) */
+    let streak = 0;
+    const probe = new Date(today);
+    if (!dateSet.has(isoOf(probe))) probe.setDate(probe.getDate() - 1);
+    while (dateSet.has(isoOf(probe))) { streak++; probe.setDate(probe.getDate() - 1); }
+    const badge = $('#streak-badge');
+    if (badge) {
+      badge.style.display = streak >= 2 ? 'inline-flex' : 'none';
+      $('#streak-text').textContent = U.faNum(streak) + ' روز متوالی';
+    }
   }
 
   function bindTaskRows(box) {
@@ -349,9 +399,13 @@ const App = (() => {
     $('#btn-new-note-top').onclick = () => openEditor(null);
     $('#fab-new').onclick = () => openEditor(null);
     $('#btn-theme').onclick = () => {
-      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      Settings.set('theme', t);
+      const order = ['dark', 'light', 'sepia', 'midnight'];
+      const cur = document.documentElement.dataset.theme || 'dark';
+      const next = order[(Math.max(0, order.indexOf(cur)) + 1) % order.length];
+      Settings.set('theme', next);
+      U.toast('پوسته: ' + ({ dark: 'مشکی و سفید', light: 'روشن', sepia: 'کاغذی', midnight: 'نیمه‌شب' }[next]), 'ok');
     };
+    $('#btn-palette').onclick = () => { if (window.Palette) Palette.open(); };
     $$('.side-link[data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav));
     $('#btn-add-folder').onclick = () => { if (window.Sidebar) Sidebar.createFolderDialog(); };
 
@@ -371,15 +425,29 @@ const App = (() => {
     document.addEventListener('keydown', e => {
       const mod = e.ctrlKey || e.metaKey;
       const k = (e.key || '').toLowerCase();
-      if (mod && k === 'k') { e.preventDefault(); go('search'); setTimeout(() => $('#search-input')?.focus(), 90); }
+      if (mod && k === 'k') { e.preventDefault(); if (window.Palette) Palette.open(); }
       else if (mod && e.altKey && k === 'n') { e.preventDefault(); openEditor(null); }
       else if (mod && k === 's') {
         if (state.view === 'note' && window.Editor && Editor.flush) { e.preventDefault(); Editor.flush(); U.toast('ذخیره شد ✓', 'ok'); }
       } else if (e.key === 'Escape') {
+        if (window.Palette && Palette.isOpen()) { Palette.close(); return; }
         if (state.view === 'note' && window.Editor) Editor.closeSide?.();
         closeDrawer();
       }
     });
+
+    /* نشانگر آنلاین/آفلاین — بدون هیچ درخواست شبکه‌ای */
+    const chip = $('#net-chip'), chipText = $('#net-chip-text');
+    function netChip() {
+      if (!chip) return;
+      const off = !navigator.onLine;
+      chip.classList.toggle('off', off);
+      chip.classList.toggle('hidden', !off);
+      if (chipText) chipText.textContent = off ? 'حالت آفلاین — همه‌چیز محلی است' : 'آنلاین';
+    }
+    netChip();
+    window.addEventListener('online', netChip);
+    window.addEventListener('offline', netChip);
 
     window.addEventListener('hashchange', route);
     window.addEventListener('beforeunload', () => { try { Editor.flush && Editor.flush(); } catch (_) {} });
@@ -409,15 +477,37 @@ const App = (() => {
 
   function fillShortcuts() {
     const rows = [
-      ['Ctrl + K', 'جستجوی سریع'],
+      ['Ctrl + K', 'پالت فرمان: جستجو و پرش سریع'],
       ['Ctrl + Alt + N', 'یادداشت جدید'],
       ['Ctrl + S', 'ذخیره فوری (در ویرایشگر)'],
       ['Ctrl + B / I / U', 'ضخیم / مورب / زیرخط'],
       ['Ctrl + P', 'چاپ و ذخیره PDF (در ویرایشگر)'],
+      ['# و ## و ### در ابتدای خط', 'قلم‌بندی خودکار عنوان'],
+      ['- و 1. و > در ابتدای خط', 'فهرست، شماره‌گذاری و نقل‌قول'],
       ['Esc', 'بستن پنجره‌ها و پنل‌ها']
     ];
     $('#shortcuts-list').innerHTML = rows.map(r =>
       '<div class="shortcut-row"><kbd>' + U.esc(r[0]) + '</kbd><span>' + U.esc(r[1]) + '</span></div>').join('');
+  }
+
+  /* ===== پاک‌سازی خودکار سطل بازیافت (بعد از ۳۰ روز) ===== */
+  async function purgeOldTrash() {
+    try {
+      const notes = await DB.getAll('notes');
+      const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
+      const expired = notes.filter(n => n.deleted && n.deletedAt && new Date(n.deletedAt).getTime() < cutoff);
+      if (!expired.length) return;
+      const allAtts = await DB.getAll('attachments');
+      const allHist = await DB.getAll('noteHistory');
+      for (const note of expired) {
+        for (const k of notes.filter(x => x.parentId === note.id)) await DB.del('notes', k.id);
+        for (const a of allAtts) if (a.noteId === note.id) await DB.del('attachments', a.id);
+        for (const h of allHist) if (h.noteId === note.id) await DB.del('noteHistory', h.id);
+        await DB.del('notes', note.id);
+      }
+      U.toast(U.faNum(expired.length) + ' یادداشت منقضی (بیش از ۳۰ روز) از سطل بازیافت پاک شد', 'ok');
+      refreshCounts();
+    } catch (_) { /* بی‌صدا */ }
   }
 
   /* ===== بوت ===== */
@@ -430,6 +520,7 @@ const App = (() => {
     }
     await Settings.init();
     try { await seedIfNeeded(); } catch (e) { console.error('seed', e); }
+    purgeOldTrash();
     Vault.bind();
     bindShell();
     fillShortcuts();

@@ -146,7 +146,9 @@
       <button class="icon-btn menu-btn" id="btn-menu" aria-label="باز کردن منو"><svg class="ic"><use href="#i-menu"/></svg></button>
       <h1 class="topbar-title" id="topbar-title">داشبورد</h1>
       <div class="topbar-actions">
-        <button class="icon-btn" id="btn-theme" title="حالت روشن / تاریک"><svg class="ic"><use href="#i-sun"/></svg></button>
+        <span class="net-chip hidden" id="net-chip" title="وضعیت اتصال شبکه"><span class="dot"></span><span id="net-chip-text">آنلاین</span></span>
+        <button class="icon-btn" id="btn-palette" title="پالت فرمان (Ctrl+K)"><svg class="ic"><use href="#i-search"/></svg></button>
+        <button class="icon-btn" id="btn-theme" title="تغییر پوسته"><svg class="ic"><use href="#i-sun"/></svg></button>
         <button class="btn btn-primary btn-new-top" id="btn-new-note-top"><svg class="ic"><use href="#i-plus"/></svg> جدید</button>
       </div>
     </header>
@@ -193,6 +195,11 @@
             <div class="card-title">کارهای آینده</div>
             <div id="dash-upcoming" class="dash-list"></div>
           </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">فعالیت ۷ روز اخیر <span class="streak-badge" id="streak-badge" style="display:none"><svg class="ic"><use href="#i-zap"/></svg><span id="streak-text"></span></span></div>
+          <div class="dash-activity" id="dash-activity"></div>
         </div>
 
         <div class="card">
@@ -488,8 +495,10 @@
             <div class="card-title">پوسته</div>
             <div class="set-row">
               <select class="input select" id="set-theme">
-                <option value="dark">تاریک (مشکی)</option>
+                <option value="dark">تاریک (مشکی و سفید)</option>
                 <option value="light">روشن (سفید)</option>
+                <option value="sepia">کاغذی (سپیا)</option>
+                <option value="midnight">نیمه‌شب (آبی تیره)</option>
                 <option value="system">هماهنگ با سیستم</option>
               </select>
             </div>
@@ -548,7 +557,7 @@
           <div class="card">
             <div class="card-title">درباره</div>
             <div class="ed-info">
-              <div>دفترچه آفلاین — نسخه ۲.۰.۰</div>
+              <div>دفترچه آفلاین — نسخه ۳.۰.۰</div>
               <div>دفترچه یادداشت شخصی، کاملاً آفلاین و بدون هیچ سرور</div>
               <div class="hint">مستقل از هر سرویس ابری؛ بدون CDN، بدون فونت خارجی، بدون API</div>
               <div style="margin-top:8px"><a class="link-btn" href="./guide.html" target="_blank" rel="noopener">راهنمای نصب و استفاده ←</a></div>
@@ -578,6 +587,7 @@
 <script src="./js/calendar.js"></script>
 <script src="./js/backup.js"></script>
 <script src="./js/settings.js"></script>
+<script src="./js/palette.js"></script>
 <script src="./js/editor.js"></script>
 <script src="./js/app.js"></script>
 <script>
