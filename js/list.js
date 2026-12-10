@@ -127,13 +127,12 @@ window.Lists = (() => {
       ? '<input type="checkbox" class="ni-check" title="انتخاب"' + (sel ? ' checked' : '') + '>'
       : '';
     const pinHtml = '<button type="button" class="ni-pin' + (n.pinned ? '' : ' off') + '" title="' +
-      (n.pinned ? 'برداشتن سنجاق' : 'سنجاق به علاقه‌مندی‌ها') + '"' +
-      (n.pinned ? '' : ' style="opacity:.35"') + '>📌</button>';
+      (n.pinned ? 'برداشتن سنجاق' : 'سنجاق به علاقه‌مندی‌ها') + '">' + Ico('pin') + '</button>';
 
     let meta = '<span>' + esc(U.relTime(n.updatedAt)) + '</span>';
     if ((state.ctx === 'all' || state.ctx === 'favorites') && n.folderId && fmap.get(n.folderId)) {
       const f = fmap.get(n.folderId);
-      meta += '<span class="folder-chip">' + esc(f.icon || '📁') + ' ' + esc(f.name) + '</span>';
+      meta += '<span class="folder-chip"><span class="tree-ico">' + Ico.named(f.icon) + '</span> ' + esc(f.name) + '</span>';
     }
     if (state.ctx === 'trash' && n.deletedAt) {
       meta += '<span class="ni-del">حذف‌شده ' + esc(U.relTime(n.deletedAt)) + '</span>';

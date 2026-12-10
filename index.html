@@ -5,17 +5,95 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفترچه آفلاین — یادداشت‌های شخصی</title>
 <meta name="description" content="دفترچه یادداشت شخصیِ کاملاً آفلاین؛ داده‌ها فقط روی دستگاه شما ذخیره می‌شوند.">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/icon-32.png">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="دفترچه آفلاین">
+<link rel="preload" href="./fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/Vazirmatn-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./css/style.css">
+<script src="./js/icons.js"></script>
 </head>
 <body>
+
+<!-- ===== مجموعه آیکون‌های SVG (تک‌رنگ، بومی — بدون ایموجی) ===== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20 20"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 2.8v4M16 2.8v4"/></symbol>
+  <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 2.8v4M16 2.8v4M9 14.6l2.2 2.2 3.8-3.9"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M9.5 9.5v11"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.2v2.3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.9-.9M12 14.2v2.3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3.5h8.2L18.5 8v11.5a1.3 1.3 0 0 1-1.3 1.3H6a1.3 1.3 0 0 1-1.3-1.3V4.8A1.3 1.3 0 0 1 6 3.5z"/><path d="M14 3.8V8.5h4.3M8.5 12.5h7M8.5 16h4.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4.5A1.8 1.8 0 0 1 6.8 2.7h10.4A1.8 1.8 0 0 1 19 4.5v15a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 19.5z"/><path d="M8.5 7.5h7M8.5 11h7M8.5 14.5h4.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 17l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="4.2" rx="1.3"/><path d="M5.2 8.2v10.2A1.8 1.8 0 0 0 7 20.2h10a1.8 1.8 0 0 0 1.8-1.8V8.2M9.8 12.3h4.4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.4h15M9.3 6.4V5.2a1.5 1.5 0 0 1 1.5-1.5h2.4a1.5 1.5 0 0 1 1.5 1.5v1.2M6.4 6.4l.9 12.6a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.9-12.6M10 10.3v6M14 10.3v6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.7a2 2 0 0 1 2-2h4.1l2 2.4h6.9a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4.5 12H19M13.5 6.5 19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.2" cy="12" r="1.15"/><circle cx="12" cy="12" r="1.15"/><circle cx="18.8" cy="12" r="1.15"/></symbol>
+  <symbol id="i-dots-v" viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="1.15"/><circle cx="12" cy="12" r="1.15"/><circle cx="12" cy="18.8" r="1.15"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9.2 3.8h5.6l-.7 6 2.9 3.7H7l2.9-3.7zM12 13.5v7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 13.6A8.1 8.1 0 1 1 10.4 4a6.4 6.4 0 0 0 9.6 9.6z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 5.9 12 5.9 21.2 12 21.2 12 17.8 18.1 12 18.1 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4.5 20 19.5"/><path d="M9.9 5.7c.7-.1 1.4-.2 2.1-.2 5.8 0 9.2 6.5 9.2 6.5a17.6 17.6 0 0 1-3 3.9M6.6 7.5A16.4 16.4 0 0 0 2.8 12s3.4 6.5 9.2 6.5c1 0 2-.2 2.9-.5"/><path d="M9.9 9.9a2.7 2.7 0 0 0 3.7 3.7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M6 15h-.8A1.7 1.7 0 0 1 3.5 13.3V5.2A1.7 1.7 0 0 1 5.2 3.5h8.1A1.7 1.7 0 0 1 15 5.2V6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4.5M7.5 9 12 4.5 16.5 9M4.5 19.5h15"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5.5 4h10.9l3.1 3.1v11.4a1.3 1.3 0 0 1-1.3 1.3H5.5a1.3 1.3 0 0 1-1.3-1.3V5.3A1.3 1.3 0 0 1 5.5 4z"/><path d="M7.8 4v4.6h7.6V4M7.5 19.8v-5.6h9v5.6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7.5 8V3.8h9V8"/><rect x="4" y="8" width="16" height="8" rx="1.8"/><path d="M7.5 13.5h9V20h-9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 5.6C4 4.7 4.7 4 5.6 4h5.9c.4 0 .8.2 1.1.4l8 8c.6.6.6 1.6 0 2.3l-5.9 5.9c-.6.6-1.6.6-2.3 0l-8-8A1.6 1.6 0 0 1 4 11.5z"/><circle cx="8.6" cy="8.6" r="1.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6l4.3 4.3L19 7.4"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.5 2.5 4.9-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21.2 19.6H2.8z"/><path d="M12 10.2v4M12 16.9v.2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11.2v5M12 7.8v.2"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.2" cy="15.8" r="3.9"/><path d="M11 13 19.8 4.3M16 8l2.6 2.6M13.4 10.6l2 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.4 19 6.2v5.5c0 4.4-2.9 7.6-7 9.4-4.1-1.8-7-5-7-9.4V6.2z"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m8.6 12.7 6.4-6.4a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L12.5 3.6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.8" r="1.7"/><path d="M3.8 16.6l4.3-4.3a1.5 1.5 0 0 1 2.2 0l6.9 6.9M14.8 14.5l1.5-1.5a1.5 1.5 0 0 1 2.2 0l2.3 2.3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.7 13.3a4.2 4.2 0 0 1 0-5.9l2.9-2.9a4.2 4.2 0 0 1 5.9 5.9l-1.7 1.7"/><path d="M13.3 10.7a4.2 4.2 0 0 1 0 5.9l-2.9 2.9a4.2 4.2 0 0 1-5.9-5.9l1.7-1.7"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.8 7.5 4.3 12l4.5 4.5M15.2 7.5l4.5 4.5-4.5 4.5"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M10 6.8C7 8 5.4 10.3 5.4 13.4c0 1.9 1.1 3.1 2.6 3.1 1.4 0 2.5-1 2.5-2.4 0-1.3-.9-2.3-2.1-2.4.2-1.5 1.2-2.6 2.9-3.3zM19.6 6.8c-3 1.2-4.6 3.5-4.6 6.6 0 1.9 1.1 3.1 2.6 3.1 1.4 0 2.5-1 2.5-2.4 0-1.3-.9-2.3-2.1-2.4.2-1.5 1.2-2.6 2.9-3.3z"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.8h17M10.3 9.8v9.7"/></symbol>
+  <symbol id="i-hr" viewBox="0 0 24 24"><path d="M3.8 12h16.4"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M8 6.5 12 10.5l4-4M4.5 14.5h15M4.5 18h9"/></symbol>
+  <symbol id="i-checklist" viewBox="0 0 24 24"><rect x="4" y="4.6" width="7.6" height="7.6" rx="1.7"/><path d="m5.9 8.3 1.8 1.8 2.9-3.1M15 7h5.6M15 10h3.6M4 16.4h16M4 19.6h10"/></symbol>
+  <symbol id="i-list-ul" viewBox="0 0 24 24"><circle cx="4.6" cy="6.5" r="1.1"/><circle cx="4.6" cy="12" r="1.1"/><circle cx="4.6" cy="17.5" r="1.1"/><path d="M8.8 6.5H20M8.8 12H20M8.8 17.5H20"/></symbol>
+  <symbol id="i-list-ol" viewBox="0 0 24 24"><path d="M10 6.5H20M10 12H20M10 17.5H20M4.3 4.8l1.5-.8v4M4 11.2c.4-.5 2-.6 2 .5 0 .8-2 1.4-2 2.3h2.2M4.2 16.2c.5-.4 1.9-.4 1.9.5 0 .6-.7.8-1 .9.3.1 1.1.3 1.1 1 0 .9-1.5 1-2 .6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5.6 16.6v-6.1a6.4 6.4 0 0 1 12.8 0v6.1l1.6 2.2H4zM9.9 21a2.3 2.3 0 0 0 4.2 0"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4.7 19.3.8-3.4L16.6 4.8a2.1 2.1 0 0 1 3 3L8.4 18.9z"/><path d="M14.6 6.8l3 3"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4.5 3.8v5h5"/><path d="M4.9 8.8A8.2 8.2 0 1 1 3.8 12"/><path d="M12 8v4.3l3 1.8"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 3.8v5h5"/><path d="M4.9 8.8A8.2 8.2 0 1 1 3.8 12"/><path d="M12 8v4.3l3 1.8"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 4.5 4 9l4.5 4.5"/><path d="M4 9h9.5a6 6 0 0 1 6 6v4.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.8 19.4V5.2A2.2 2.2 0 0 1 7 3h12v14.6H7.2a2.4 2.4 0 0 0-2.4 2.4 1.6 1.6 0 0 0 1.6 1.6H19"/><path d="M8 7.5h7"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4.6 13.7 7 5h10l2.4 8.7"/><path d="M4.6 13.7h4.5l1.2 2.4h3.4l1.2-2.4h4.5v4.8a1.8 1.8 0 0 1-1.8 1.8H6.4a1.8 1.8 0 0 1-1.8-1.8z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13.2 3 5.5 13.4h5.4L10.8 21l7.7-10.4h-5.4z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.6 17.6h4.8M10.3 20.6h3.4"/><path d="M12 3.6a5.9 5.9 0 0 1 3.3 10.8c-.6.4-.8 1-.8 1.6v.9h-5v-.9c0-.6-.2-1.2-.8-1.6A5.9 5.9 0 0 1 12 3.6z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4.6 11.3 12 4.4l7.4 6.9"/><path d="M6.4 9.8v9.7h11.2V9.8M9.8 19.5v-5.6h4.4v5.6"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3.5" y="7.8" width="17" height="12.2" rx="2"/><path d="M9 7.8V6.2a1.9 1.9 0 0 1 1.9-1.9h2.2A1.9 1.9 0 0 1 15 6.2v1.6M3.5 12.8h17"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2.1-1 2.1-2 0-1.4-1.1-1.9-1.1-3 0-.9.7-1.7 1.9-1.7h2.2c2 0 3.4-1.5 3.4-3.5C20.5 6.7 16.6 3.5 12 3.5z"/><circle cx="7.6" cy="10.2" r="1.05"/><circle cx="10.3" cy="7.2" r="1.05"/><circle cx="14.3" cy="7.2" r="1.05"/><circle cx="17" cy="10.2" r="1.05"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.6 2.3 3.9 5.1 3.9 8.4s-1.3 6.1-3.9 8.4c-2.6-2.3-3.9-5.1-3.9-8.4s1.3-6.1 3.9-8.4z"/></symbol>
+  <symbol id="i-filters" viewBox="0 0 24 24"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></symbol>
+</svg>
+
 <div class="app" id="app">
 
   <!-- ===== نوار کناری (در دسکتاپ سمت راست) ===== -->
@@ -28,35 +106,35 @@
           <div class="brand-sub">داده‌ها فقط روی همین دستگاه</div>
         </div>
       </div>
-      <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="بستن منو">✕</button>
+      <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="بستن منو"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
 
-    <button class="btn btn-primary sidebar-new" id="btn-new-note" title="یادداشت جدید">＋ یادداشت جدید</button>
+    <button class="btn btn-primary sidebar-new" id="btn-new-note" title="یادداشت جدید"><svg class="ic"><use href="#i-plus"/></svg> یادداشت جدید</button>
 
     <nav class="sidebar-nav">
-      <button class="side-link" data-nav="dashboard"><span class="side-ico">🏠</span> داشبورد</button>
-      <button class="side-link" data-nav="search"><span class="side-ico">🔍</span> جستجو</button>
-      <button class="side-link" data-nav="calendar"><span class="side-ico">📅</span> تقویم و کارها</button>
-      <button class="side-link" data-nav="templates"><span class="side-ico">🧩</span> قالب‌ها</button>
-      <button class="side-link" data-nav="vault"><span class="side-ico">🔒</span> گاوصندوق رمزها</button>
-      <button class="side-link" data-nav="settings"><span class="side-ico">⚙️</span> تنظیمات</button>
+      <button class="side-link" data-nav="dashboard"><span class="side-ico"><svg class="ic"><use href="#i-dashboard"/></svg></span> داشبورد</button>
+      <button class="side-link" data-nav="search"><span class="side-ico"><svg class="ic"><use href="#i-search"/></svg></span> جستجو</button>
+      <button class="side-link" data-nav="calendar"><span class="side-ico"><svg class="ic"><use href="#i-calendar"/></svg></span> تقویم و کارها</button>
+      <button class="side-link" data-nav="templates"><span class="side-ico"><svg class="ic"><use href="#i-puzzle"/></svg></span> قالب‌ها</button>
+      <button class="side-link" data-nav="vault"><span class="side-ico"><svg class="ic"><use href="#i-lock"/></svg></span> گاوصندوق رمزها</button>
+      <button class="side-link" data-nav="settings"><span class="side-ico"><svg class="ic"><use href="#i-settings"/></svg></span> تنظیمات</button>
     </nav>
 
     <div class="side-section">
       <div class="side-title">یادداشت‌ها</div>
-      <button class="side-link" data-nav="all"><span class="side-ico">📄</span> همه یادداشت‌ها <span class="count" id="count-all">۰</span></button>
-      <button class="side-link" data-nav="favorites"><span class="side-ico">⭐</span> علاقه‌مندی‌ها <span class="count" id="count-fav">۰</span></button>
-      <button class="side-link" data-nav="archive"><span class="side-ico">📦</span> بایگانی <span class="count" id="count-archive">۰</span></button>
-      <button class="side-link" data-nav="trash"><span class="side-ico">🗑️</span> سطل بازیافت <span class="count" id="count-trash">۰</span></button>
+      <button class="side-link" data-nav="all"><span class="side-ico"><svg class="ic"><use href="#i-note"/></svg></span> همه یادداشت‌ها <span class="count" id="count-all">۰</span></button>
+      <button class="side-link" data-nav="favorites"><span class="side-ico"><svg class="ic"><use href="#i-star"/></svg></span> علاقه‌مندی‌ها <span class="count" id="count-fav">۰</span></button>
+      <button class="side-link" data-nav="archive"><span class="side-ico"><svg class="ic"><use href="#i-archive"/></svg></span> بایگانی <span class="count" id="count-archive">۰</span></button>
+      <button class="side-link" data-nav="trash"><span class="side-ico"><svg class="ic"><use href="#i-trash"/></svg></span> سطل بازیافت <span class="count" id="count-trash">۰</span></button>
     </div>
 
     <div class="side-section side-section-folders">
-      <div class="side-title">پوشه‌ها <button class="icon-btn sm" id="btn-add-folder" title="پوشه جدید">＋</button></div>
+      <div class="side-title">پوشه‌ها <button class="icon-btn sm" id="btn-add-folder" title="پوشه جدید"><svg class="ic"><use href="#i-plus"/></svg></button></div>
       <div class="tree" id="folders-tree"><!-- ساخت پویا با js/sidebar.js --></div>
     </div>
 
     <div class="sidebar-foot">
-      <a class="side-link" href="./guide.html" target="_blank" rel="noopener"><span class="side-ico">📘</span> راهنمای نصب و استفاده</a>
+      <a class="side-link" href="./guide.html" target="_blank" rel="noopener"><span class="side-ico"><svg class="ic"><use href="#i-book"/></svg></span> راهنمای نصب و استفاده</a>
       <div class="storage-line" id="storage-line" title="مصرف حافظه">
         <div class="storage-bar"><i id="storage-fill"></i></div>
         <span id="storage-text">—</span>
@@ -68,11 +146,11 @@
   <!-- ===== بخش اصلی ===== -->
   <main class="main">
     <header class="topbar">
-      <button class="icon-btn menu-btn" id="btn-menu" aria-label="باز کردن منو">☰</button>
+      <button class="icon-btn menu-btn" id="btn-menu" aria-label="باز کردن منو"><svg class="ic"><use href="#i-menu"/></svg></button>
       <h1 class="topbar-title" id="topbar-title">داشبورد</h1>
       <div class="topbar-actions">
-        <button class="icon-btn" id="btn-theme" title="حالت روشن / تاریک">🌙</button>
-        <button class="btn btn-primary btn-new-top" id="btn-new-note-top">＋ جدید</button>
+        <button class="icon-btn" id="btn-theme" title="حالت روشن / تاریک"><svg class="ic"><use href="#i-sun"/></svg></button>
+        <button class="btn btn-primary btn-new-top" id="btn-new-note-top"><svg class="ic"><use href="#i-plus"/></svg> جدید</button>
       </div>
     </header>
 
@@ -82,7 +160,7 @@
       <section class="view" data-view="dashboard" id="view-dashboard">
         <div class="dash-hero">
           <div>
-            <div class="dash-greeting" id="dash-greeting">سلام 👋</div>
+            <div class="dash-greeting" id="dash-greeting">سلام</div>
             <div class="dash-date" id="dash-date">—</div>
           </div>
           <div class="dash-stats">
@@ -97,15 +175,15 @@
             <div class="card-title">یادداشت سریع</div>
             <textarea id="quick-note" class="input" rows="3" placeholder="چیزی بنویسید و ذخیره کنید…"></textarea>
             <div class="quick-note-actions">
-              <button class="btn btn-primary" id="quick-note-save">ذخیره سریع</button>
+              <button class="btn btn-primary" id="quick-note-save"><svg class="ic"><use href="#i-save"/></svg> ذخیره سریع</button>
               <span class="hint">در پوشه «یادداشت‌های سریع» ذخیره می‌شود</span>
             </div>
           </div>
           <div class="quick-actions">
-            <button class="btn" id="qa-new-note">📝 یادداشت جدید</button>
-            <button class="btn" id="qa-new-template">🧩 از قالب</button>
-            <button class="btn" id="qa-new-task">📅 کار جدید</button>
-            <button class="btn" id="qa-backup">💾 پشتیبان‌گیری</button>
+            <button class="btn" id="qa-new-note"><svg class="ic"><use href="#i-edit"/></svg> یادداشت جدید</button>
+            <button class="btn" id="qa-new-template"><svg class="ic"><use href="#i-puzzle"/></svg> از قالب</button>
+            <button class="btn" id="qa-new-task"><svg class="ic"><use href="#i-calendar-check"/></svg> کار جدید</button>
+            <button class="btn" id="qa-backup"><svg class="ic"><use href="#i-save"/></svg> پشتیبان‌گیری</button>
           </div>
         </div>
 
@@ -134,7 +212,7 @@
         </div>
       </section>
 
-      <!-- ===== فهرست یادداشت‌ها (همه / پوشه / علاقه‌مندی / بایگانی / سطل) ===== -->
+      <!-- ===== فهرست یادداشت‌ها ===== -->
       <section class="view" data-view="list" id="view-list">
         <div class="list-head">
           <div>
@@ -161,7 +239,7 @@
         </div>
         <div id="list-items" class="note-list"></div>
         <div id="list-empty" class="empty-state hidden">
-          <div class="empty-ico">🗒️</div>
+          <div class="empty-ico"><svg class="ic"><use href="#i-note"/></svg></div>
           <div class="empty-title">هنوز چیزی اینجا نیست</div>
           <div class="empty-text">با دکمه «یادداشت جدید» اولین یادداشت را بسازید.</div>
         </div>
@@ -170,14 +248,14 @@
       <!-- ===== ویرایشگر ===== -->
       <section class="view" data-view="editor" id="view-editor">
         <div class="editor-top">
-          <button class="icon-btn" id="ed-back" title="بازگشت">→</button>
+          <button class="icon-btn" id="ed-back" title="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button>
           <div class="ed-actions">
             <button class="btn sm" id="ed-copy-text" title="کپی متن کامل">کپی متن</button>
             <button class="btn sm" id="ed-duplicate" title="ساخت کپی از این یادداشت">کپی یادداشت</button>
             <button class="btn sm" id="ed-move" title="انتقال به پوشه دیگر">انتقال</button>
-            <button class="btn sm" id="ed-export" title="خروجی TXT / HTML / چاپ و PDF">خروجی ▾</button>
-            <button class="icon-btn" id="ed-archive" title="بایگانی">📦</button>
-            <button class="icon-btn" id="ed-delete" title="حذف به سطل بازیافت">🗑️</button>
+            <button class="btn sm" id="ed-export" title="خروجی TXT / HTML / چاپ و PDF">خروجی <svg class="ic chev"><use href="#i-chevron-down"/></svg></button>
+            <button class="icon-btn" id="ed-archive" title="بایگانی"><svg class="ic"><use href="#i-archive"/></svg></button>
+            <button class="icon-btn" id="ed-delete" title="حذف به سطل بازیافت"><svg class="ic"><use href="#i-trash"/></svg></button>
           </div>
         </div>
 
@@ -189,8 +267,8 @@
           <input class="input ed-tag-input" id="ed-tag-input" type="text" placeholder="برچسب + Enter" list="tags-list">
           <datalist id="tags-list"></datalist>
           <div class="ed-colors" id="ed-colors"></div>
-          <button class="icon-btn" id="ed-pin" title="سنجاق به علاقه‌مندی‌ها">📌</button>
-          <button class="icon-btn" id="ed-side-toggle" title="پنل اطلاعات">ℹ️</button>
+          <button class="icon-btn" id="ed-pin" title="سنجاق به علاقه‌مندی‌ها"><svg class="ic"><use href="#i-pin"/></svg></button>
+          <button class="icon-btn" id="ed-side-toggle" title="پنل اطلاعات"><svg class="ic"><use href="#i-info"/></svg></button>
         </div>
 
         <div class="ed-toolbar" id="ed-toolbar">
@@ -203,19 +281,19 @@
           <button class="icon-btn tb-h" data-block="h3" title="عنوان ۳">H۳</button>
           <button class="icon-btn" data-block="p" title="متن معمولی">¶</button>
           <span class="tb-sep"></span>
-          <button class="icon-btn" data-block="ul" title="فهرست نقطه‌ای">•≡</button>
-          <button class="icon-btn" data-block="ol" title="فهرست شماره‌دار">۱≡</button>
-          <button class="icon-btn" data-block="cl" title="چک‌لیست">☑</button>
-          <button class="icon-btn" data-block="quote" title="نقل‌قول">❝</button>
+          <button class="icon-btn" data-block="ul" title="فهرست نقطه‌ای"><svg class="ic"><use href="#i-list-ul"/></svg></button>
+          <button class="icon-btn" data-block="ol" title="فهرست شماره‌دار"><svg class="ic"><use href="#i-list-ol"/></svg></button>
+          <button class="icon-btn" data-block="cl" title="چک‌لیست"><svg class="ic"><use href="#i-checklist"/></svg></button>
+          <button class="icon-btn" data-block="quote" title="نقل‌قول"><svg class="ic"><use href="#i-quote"/></svg></button>
           <span class="tb-sep"></span>
-          <button class="icon-btn" data-block="code" title="بلوک کد">&lt;/&gt;</button>
-          <button class="icon-btn" data-block="hr" title="خط جداکننده">—</button>
-          <button class="icon-btn" data-block="details" title="بخش تاشو">▼⇕</button>
-          <button class="icon-btn" data-block="table" title="جدول">▦</button>
-          <button class="icon-btn" data-block="link" title="پیوند">🔗</button>
+          <button class="icon-btn" data-block="code" title="بلوک کد"><svg class="ic"><use href="#i-code"/></svg></button>
+          <button class="icon-btn" data-block="hr" title="خط جداکننده"><svg class="ic"><use href="#i-hr"/></svg></button>
+          <button class="icon-btn" data-block="details" title="بخش تاشو"><svg class="ic"><use href="#i-collapse"/></svg></button>
+          <button class="icon-btn" data-block="table" title="جدول"><svg class="ic"><use href="#i-table"/></svg></button>
+          <button class="icon-btn" data-block="link" title="پیوند"><svg class="ic"><use href="#i-link"/></svg></button>
           <span class="tb-sep"></span>
-          <button class="icon-btn" data-block="image" title="درج تصویر">🖼️</button>
-          <button class="icon-btn" data-block="file" title="پیوست فایل">📎</button>
+          <button class="icon-btn" data-block="image" title="درج تصویر"><svg class="ic"><use href="#i-image"/></svg></button>
+          <button class="icon-btn" data-block="file" title="پیوست فایل"><svg class="ic"><use href="#i-paperclip"/></svg></button>
         </div>
 
         <div class="ed-body">
@@ -234,13 +312,13 @@
             <div class="ed-side-box">
               <div class="card-title">پیوست‌ها</div>
               <div id="ed-attachments" class="att-list"></div>
-              <button class="btn sm" id="ed-add-attachment">＋ افزودن پیوست</button>
+              <button class="btn sm" id="ed-add-attachment"><svg class="ic"><use href="#i-plus"/></svg> افزودن پیوست</button>
               <input type="file" id="ed-file-input" multiple class="hidden">
             </div>
             <div class="ed-side-box">
               <div class="card-title">یادداشت‌های زیرین</div>
               <div id="ed-subnotes" class="subnote-list"></div>
-              <button class="btn sm" id="ed-add-subnote">＋ یادداشت زیرین</button>
+              <button class="btn sm" id="ed-add-subnote"><svg class="ic"><use href="#i-plus"/></svg> یادداشت زیرین</button>
             </div>
             <div class="ed-side-box">
               <div class="card-title">تاریخچه نسخه‌ها</div>
@@ -275,7 +353,7 @@
         </div>
         <div id="search-results" class="note-list"></div>
         <div id="search-empty" class="empty-state hidden">
-          <div class="empty-ico">🔍</div>
+          <div class="empty-ico"><svg class="ic"><use href="#i-search"/></svg></div>
           <div class="empty-title">نتیجه‌ای پیدا نشد</div>
           <div class="empty-text">عبارت دیگری را امتحان کنید یا فیلترها را تغییر دهید.</div>
         </div>
@@ -288,7 +366,7 @@
           <button class="btn sm tab" data-caltab="today">امروز</button>
           <button class="btn sm tab" data-caltab="upcoming">آینده</button>
           <div class="cal-tabs-end">
-            <button class="btn sm" id="cal-remind-toggle" title="یادآور درون‌برنامه‌ای">🔔 یادآور: خاموش</button>
+            <button class="btn sm" id="cal-remind-toggle" title="یادآور درون‌برنامه‌ای"><svg class="ic"><use href="#i-bell"/></svg> یادآور: خاموش</button>
           </div>
         </div>
 
@@ -296,9 +374,9 @@
           <div class="cal-head">
             <div class="cal-title" id="cal-title">—</div>
             <div class="cal-nav">
-              <button class="icon-btn" id="cal-prev" title="ماه قبل">‹</button>
+              <button class="icon-btn" id="cal-prev" title="ماه قبل"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
               <button class="btn sm" id="cal-today">امروز</button>
-              <button class="icon-btn" id="cal-next" title="ماه بعد">›</button>
+              <button class="icon-btn" id="cal-next" title="ماه بعد"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
               <button class="btn sm" id="cal-toggle" title="تقویل شمسی / میلادی">شمسی / میلادی</button>
             </div>
           </div>
@@ -319,7 +397,7 @@
         <div class="cal-day hidden" id="cal-day">
           <div class="cal-day-head">
             <div class="cal-day-title" id="cal-day-title">—</div>
-            <button class="icon-btn" id="cal-day-close" title="بستن">✕</button>
+            <button class="icon-btn" id="cal-day-close" title="بستن"><svg class="ic"><use href="#i-x"/></svg></button>
           </div>
           <div class="cal-task-add">
             <input class="input" id="task-input" type="text" placeholder="کار جدید برای این روز…">
@@ -342,7 +420,7 @@
             <h2 class="list-title">قالب‌ها</h2>
             <div class="list-meta">با قالب، سریع‌تر یادداشت بسازید؛ قالب دلخواه هم می‌سازید.</div>
           </div>
-          <button class="btn btn-primary" id="btn-new-template">＋ قالب جدید</button>
+          <button class="btn btn-primary" id="btn-new-template"><svg class="ic"><use href="#i-plus"/></svg> قالب جدید</button>
         </div>
         <div id="tpl-grid" class="tpl-grid"></div>
       </section>
@@ -359,7 +437,7 @@
         <div id="vault-setup" class="card vault-card hidden">
           <div class="card-title">راه‌اندازی گاوصندوق</div>
           <p class="hint">یک رمز اصلی انتخاب کنید تا محتوای گاوصندوق با آن رمزنگاری شود. مقدار رمزها هرگز از دستگاه خارج نمی‌شود.</p>
-          <div class="vault-warning">⚠️ اگر رمز اصلی را فراموش کنید، محتوای گاوصندوق برای همیشه غیرقابل بازیافت است — هیچ راه بازیابی وجود ندارد.</div>
+          <div class="vault-warning"><svg class="ic"><use href="#i-alert"/></svg> اگر رمز اصلی را فراموش کنید، محتوای گاوصندوق برای همیشه غیرقابل بازیافت است — هیچ راه بازیابی وجود ندارد.</div>
           <label class="lbl">رمز اصلی</label>
           <input class="input" type="password" id="vault-pw1" autocomplete="new-password">
           <label class="lbl">تکرار رمز</label>
@@ -368,7 +446,7 @@
         </div>
 
         <div id="vault-lock" class="card vault-card hidden">
-          <div class="card-title">گاوصندوق قفل است 🔒</div>
+          <div class="card-title">گاوصندوق قفل است</div>
           <label class="lbl">رمز اصلی</label>
           <input class="input" type="password" id="vault-pw" autocomplete="current-password">
           <button class="btn btn-primary" id="vault-unlock-btn">باز کردن قفل</button>
@@ -385,7 +463,7 @@
               <button class="btn btn-primary" id="sec-add">ذخیره در گاوصندوق</button>
             </div>
             <div class="vault-toolbar">
-              <button class="btn sm" id="vault-lock-now">🔒 قفل کردن</button>
+              <button class="btn sm" id="vault-lock-now"><svg class="ic"><use href="#i-lock"/></svg> قفل کردن</button>
               <button class="btn sm" id="vault-change-pw">تغییر رمز اصلی</button>
             </div>
           </div>
@@ -413,8 +491,8 @@
             <div class="card-title">پوسته</div>
             <div class="set-row">
               <select class="input select" id="set-theme">
-                <option value="light">روشن</option>
-                <option value="dark">تاریک</option>
+                <option value="dark">تاریک (مشکی)</option>
+                <option value="light">روشن (سفید)</option>
                 <option value="system">هماهنگ با سیستم</option>
               </select>
             </div>
@@ -456,7 +534,7 @@
           <div class="card">
             <div class="card-title">حریم خصوصی</div>
             <p class="hint">همه داده‌ها فقط در همین مرورگر (IndexedDB) ذخیره می‌شوند و هیچ درخواستی به اینترنت ارسال نمی‌شود. رمزهای گاوصندوق با AES-GCM رمزنگاری می‌شوند.</p>
-            <div class="vault-warning">⚠️ اگر داده‌های مرورگر این وب‌سایت را پاک کنید، همه یادداشت‌ها حذف می‌شوند. پیش از پاک‌سازی، از بخش «پشتیبان‌گیری» خروجی بگیرید.</div>
+            <div class="vault-warning"><svg class="ic"><use href="#i-alert"/></svg> اگر داده‌های مرورگر این وب‌سایت را پاک کنید، همه یادداشت‌ها حذف می‌شوند. پیش از پاک‌سازی، از بخش «پشتیبان‌گیری» خروجی بگیرید.</div>
           </div>
           <div class="card">
             <div class="card-title">مناطق خطر</div>
@@ -473,7 +551,7 @@
           <div class="card">
             <div class="card-title">درباره</div>
             <div class="ed-info">
-              <div>دفترچه آفلاین — نسخه ۱.۰.۰</div>
+              <div>دفترچه آفلاین — نسخه ۲.۰.۰</div>
               <div>دفترچه یادداشت شخصی، کاملاً آفلاین و بدون هیچ سرور</div>
               <div class="hint">مستقل از هر سرویس ابری؛ بدون CDN، بدون فونت خارجی، بدون API</div>
               <div style="margin-top:8px"><a class="link-btn" href="./guide.html" target="_blank" rel="noopener">راهنمای نصب و استفاده ←</a></div>
@@ -484,7 +562,7 @@
 
     </div>
 
-    <button class="fab" id="fab-new" aria-label="یادداشت جدید">＋</button>
+    <button class="fab" id="fab-new" aria-label="یادداشت جدید"><svg class="ic"><use href="#i-plus"/></svg></button>
   </main>
 </div>
 

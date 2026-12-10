@@ -120,16 +120,16 @@ const Vault = (() => {
     const box = el('sec-list');
     const items = await list();
     if (!items.length) {
-      box.innerHTML = '<div class="empty-state"><div class="empty-ico">🔐</div><div class="empty-title">گاوصندوق خالی است</div><div class="empty-text">مقدار توکن‌ها و رمزها را با فرم بالا اضافه کنید؛ فقط متن رمزنگاری‌شده ذخیره می‌شود.</div></div>';
+      box.innerHTML = '<div class="empty-state"><div class="empty-ico">' + Ico('lock') + '</div><div class="empty-title">گاوصندوق خالی است</div><div class="empty-text">مقدار توکن‌ها و رمزها را با فرم بالا اضافه کنید؛ فقط متن رمزنگاری‌شده ذخیره می‌شود.</div></div>';
       return;
     }
     box.innerHTML = items.map(it =>
       '<div class="sec-item" data-id="' + U.esc(it.id) + '">' +
       '<div class="sec-head"><span class="sec-title">' + U.esc(it.title) + '</span>' +
       '<span class="sec-actions">' +
-      '<button class="icon-btn" data-act="reveal" title="نمایش مقدار">👁️</button>' +
-      '<button class="icon-btn" data-act="copy" title="کپی مقدار">📋</button>' +
-      '<button class="icon-btn" data-act="del" title="حذف">🗑️</button>' +
+      '<button class="icon-btn" data-act="reveal" title="نمایش مقدار">' + Ico('eye') + '</button>' +
+      '<button class="icon-btn" data-act="copy" title="کپی مقدار">' + Ico('copy') + '</button>' +
+      '<button class="icon-btn" data-act="del" title="حذف">' + Ico('trash') + '</button>' +
       '</span></div>' +
       '<div class="sec-value hidden" data-role="value">••••••••••</div>' +
       '<div class="sec-note" data-role="note"></div>' +

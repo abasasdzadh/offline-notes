@@ -37,16 +37,18 @@ window.Sidebar = (() => {
 
   function iconRowHtml(current) {
     return U.FOLDER_ICONS.map(ic =>
-      '<button type="button" class="icon-opt" data-icon="' + esc(ic) + '" style="width:36px;height:36px;font-size:18px;line-height:1;border-radius:8px;background:' + (ic === current ? 'rgba(127,127,127,.25)' : 'transparent') + '">' + esc(ic) + '</button>'
+      '<button type="button" class="icon-opt" data-icon="' + esc(ic) + '" title="انتخاب آیکون" style="background:' + (ic === current ? 'var(--surface3)' : 'transparent') + ';color:' + (ic === current ? 'var(--ink)' : 'var(--ink2)') + '">' + Ico(ic) + '</button>'
     ).join('');
   }
 
   function paintSelection(root, color, icon) {
     root.querySelectorAll('[data-color]').forEach(b => {
-      b.style.border = '2px solid ' + (b.dataset.color === color ? 'currentColor' : 'transparent');
+      b.style.border = '0.14rem solid ' + (b.dataset.color === color ? 'var(--ink)' : 'transparent');
     });
     root.querySelectorAll('[data-icon]').forEach(b => {
-      b.style.background = b.dataset.icon === icon ? 'rgba(127,127,127,.25)' : 'transparent';
+      const on = b.dataset.icon === icon;
+      b.style.background = on ? 'var(--surface3)' : 'transparent';
+      b.style.color = on ? 'var(--ink)' : 'var(--ink2)';
     });
   }
 
@@ -175,14 +177,14 @@ window.Sidebar = (() => {
         const isOpen = expanded.has(f.id);
         html += '<div class="tree-item" data-fid="' + esc(f.id) + '" draggable="true" style="padding-right:' + (8 + depth * 16) + 'px">';
         if (kids.length) {
-          html += '<button type="button" class="tree-toggle" data-toggle="' + esc(f.id) + '" title="باز یا بسته کردن" aria-label="باز یا بسته کردن" style="transform:rotate(' + (isOpen ? '90deg' : '0deg') + ')">▸</button>';
+          html += '<button type="button" class="tree-toggle' + (isOpen ? ' open' : '') + '" data-toggle="' + esc(f.id) + '" title="باز یا بسته کردن" aria-label="باز یا بسته کردن">' + Ico('chevron-left') + '</button>';
         }
         html += '<button type="button" class="tree-link" data-fid="' + esc(f.id) + '">' +
-          '<span class="tree-ico">' + esc(f.icon || '📁') + '</span>' +
+          '<span class="tree-ico">' + Ico.named(f.icon) + '</span>' +
           '<span class="tree-name">' + esc(f.name) + '</span>' +
           '<span class="count">' + faNum(counts.get(f.id) || 0) + '</span>' +
           '</button>';
-        html += '<button type="button" class="tree-menu" data-menu="' + esc(f.id) + '" title="گزینه‌های پوشه" aria-label="گزینه‌های پوشه">…</button>';
+        html += '<button type="button" class="tree-menu" data-menu="' + esc(f.id) + '" title="گزینه‌های پوشه" aria-label="گزینه‌های پوشه">' + Ico('dots') + '</button>';
         html += '</div>';
         if (kids.length) {
           html += '<div class="tree-children" data-parent="' + esc(f.id) + '"' + (isOpen ? '' : ' style="display:none"') + '>';
@@ -276,11 +278,11 @@ window.Sidebar = (() => {
     const m = modal(
       '<div class="modal-title">پوشه: ' + esc(f.name) + '</div>' +
       '<div class="modal-body"><div class="picker-list">' +
-      '<button class="picker-item" data-act="sub">➕ افزودن زیرپوشه</button>' +
-      '<button class="picker-item" data-act="rename">✏️ تغییر نام</button>' +
-      '<button class="picker-item" data-act="style">🎨 رنگ و آیکون</button>' +
-      '<button class="picker-item" data-act="pin">📌 ' + (f.pinned ? 'رفع سنجاق' : 'سنجاق‌کردن') + '</button>' +
-      '<button class="picker-item" data-act="del">🗑️ حذف پوشه</button>' +
+      '<button class="picker-item" data-act="sub">' + Ico('plus') + ' افزودن زیرپوشه</button>' +
+      '<button class="picker-item" data-act="rename">' + Ico('edit') + ' تغییر نام</button>' +
+      '<button class="picker-item" data-act="style">' + Ico('palette') + ' رنگ و آیکون</button>' +
+      '<button class="picker-item" data-act="pin">' + Ico('pin') + ' ' + (f.pinned ? 'رفع سنجاق' : 'سنجاق‌کردن') + '</button>' +
+      '<button class="picker-item" data-act="del">' + Ico('trash') + ' حذف پوشه</button>' +
       '</div></div>' +
       '<div class="modal-actions"><button class="btn" data-act="close">بستن</button></div>'
     );
@@ -312,7 +314,7 @@ window.Sidebar = (() => {
       name,
       parentId: parent.id,
       color: parent.color || U.FOLDER_COLORS[0],
-      icon: parent.icon || '📁',
+      icon: parent.icon || 'folder',
       order: maxOrder(kids),
       pinned: false,
       system: false,
@@ -379,8 +381,8 @@ window.Sidebar = (() => {
       '<div class="modal-body">' +
       '<div class="hint">زیرپوشه‌ها به پوشه بالادست منتقل می‌شوند. یادداشت‌های مستقیم این پوشه چه شوند؟</div>' +
       '<div class="picker-list" style="margin-top:10px">' +
-      '<button class="picker-item" data-choice="parent">↩️ انتقال یادداشت‌ها به پوشه بالادست</button>' +
-      '<button class="picker-item" data-choice="trash">🗑️ انتقال به سطل بازیافت</button>' +
+      '<button class="picker-item" data-choice="parent">' + Ico('undo') + ' انتقال یادداشت‌ها به پوشه بالادست</button>' +
+      '<button class="picker-item" data-choice="trash">' + Ico('trash') + ' انتقال به سطل بازیافت</button>' +
       '</div></div>' +
       '<div class="modal-actions"><button class="btn" data-act="cancel">انصراف</button></div>'
     );
@@ -424,7 +426,7 @@ window.Sidebar = (() => {
     const name = await promptDlg({ title: 'پوشه جدید', label: 'نام پوشه:', placeholder: 'مثلاً پروژه‌های کاری' });
     if (!name) return;
     let color = U.FOLDER_COLORS[0];
-    let icon = '📁';
+    let icon = 'folder';
     const m = modal(
       '<div class="modal-title">ظاهر پوشه جدید</div>' +
       '<div class="modal-body">' +

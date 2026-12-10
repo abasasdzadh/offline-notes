@@ -234,17 +234,17 @@ window.Backup = (() => {
 
     container.innerHTML =
       '<div class="card">' +
-        '<div class="card-title">📤 خروجی JSON (بدون پیوست‌ها)</div>' +
+        '<div class="card-title">' + Ico('download') + ' خروجی JSON (بدون پیوست‌ها)</div>' +
         '<p class="hint">همه یادداشت‌ها، پوشه‌ها، برچسب‌ها، کارها، قالب‌ها، تاریخچه و تنظیمات در یک فایل JSON سبک. محتوای فایل‌های پیوست در این خروجی نمی‌آید.</p>' +
         '<button type="button" class="btn btn-primary" data-bact="export-json">دریافت خروجی JSON</button>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-title">🗜️ خروجی کامل ZIP (با پیوست‌ها)</div>' +
+        '<div class="card-title">' + Ico('archive') + ' خروجی کامل ZIP (با پیوست‌ها)</div>' +
         '<p class="hint">همان خروجی JSON به‌همراه محتوای کامل پیوست‌ها در یک فایل ZIP — بهترین گزینه برای انتقال کامل به دستگاه دیگر.</p>' +
         '<button type="button" class="btn btn-primary" data-bact="export-zip">دریافت خروجی کامل ZIP</button>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-title">♻️ بازیابی از فایل</div>' +
+        '<div class="card-title">' + Ico('restore') + ' بازیابی از فایل</div>' +
         '<p class="hint">فایل پشتیبان (JSON یا ZIP) را انتخاب و بازیابی کنید.</p>' +
         '<input type="file" class="input" id="backup-file-input" accept=".json,.zip">' +
         '<label class="lbl">حالت بازیابی</label>' +
@@ -254,7 +254,7 @@ window.Backup = (() => {
         '</div>' +
         '<p class="hint">در حالت ادغام، موارد تکراری نادیده گرفته می‌شوند؛ در حالت جایگزینی، همهٔ داده‌های فعلی پاک و با فایل پشتیبان عوض می‌شود.</p>' +
         '<button type="button" class="btn btn-primary" data-bact="run-import">بازیابی</button>' +
-        '<div class="vault-warning">⚠️ فایل پشتیبان شامل داده‌های شماست — آن را امن نگه دارید. محتوای گاوصندوق رمزها در پشتیبان‌ها نمی‌آید (طراحی امنیتی).</div>' +
+        '<div class="vault-warning">' + Ico('alert') + ' فایل پشتیبان شامل داده‌های شماست — آن را امن نگه دارید. محتوای گاوصندوق رمزها در پشتیبان‌ها نمی‌آید (طراحی امنیتی).</div>' +
       '</div>';
 
     const q = sel => container.querySelector(sel);

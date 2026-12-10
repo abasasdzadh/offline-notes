@@ -101,12 +101,12 @@ const U = (() => {
   function folderPicker(currentId, folders, title = 'انتقال به پوشه…') {
     return new Promise(res => {
       let html = '<div class="modal-title">' + esc(title) + '</div><div class="modal-body"><div class="picker-list">';
-      html += '<button class="picker-item" data-fid="">📂 بدون پوشه (ریشه)</button>';
+      html += '<button class="picker-item" data-fid="">' + Ico('folder') + ' بدون پوشه (ریشه)</button>';
       const flat = [];
       const walk = (arr, depth) => arr.forEach(f => { flat.push({ f, depth }); walk(folders.filter(x => x.parentId === f.id), depth + 1); });
       walk(folders.filter(x => !x.parentId), 0);
       flat.forEach(({ f, depth }) => {
-        html += '<button class="picker-item' + (f.id === currentId ? ' current' : '') + '" data-fid="' + esc(f.id) + '" style="padding-right:' + (12 + depth * 22) + 'px">' + esc(f.icon || '📁') + ' ' + esc(f.name) + '</button>';
+        html += '<button class="picker-item' + (f.id === currentId ? ' current' : '') + '" data-fid="' + esc(f.id) + '" style="padding-right:' + (12 + depth * 22) + 'px">' + Ico.named(f.icon) + ' ' + esc(f.name) + '</button>';
       });
       html += '</div></div><div class="modal-actions"><button class="btn" data-act="cancel">انصراف</button></div>';
       const m = modal(html);
@@ -175,10 +175,10 @@ const U = (() => {
     return s.length > len ? s.slice(0, len) + '…' : s;
   }
 
-  /* رنگ‌های یادداشت */
-  const NOTE_COLORS = ['#fff3bf', '#ffe3e3', '#d3f9d8', '#d0ebff', '#e5dbff', '#ffdeeb', '#f1f3f5', ''];
-  const FOLDER_COLORS = ['#4f46e5', '#0d9488', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#db2777', '#475569'];
-  const FOLDER_ICONS = ['📁', '📅', '🔑', '📥', '💡', '⚡', '🏠', '💼', '🎯', '📚', '🔬', '🛠️'];
+  /* رنگ‌های یادداشت — طیف خاکستری هماهنگ با تم مشکی/سفید */
+  const NOTE_COLORS = ['#ffffff', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b', '#3f3f46', '#27272a', ''];
+  const FOLDER_COLORS = ['#000000', '#3f3f46', '#71717a', '#a1a1aa', '#d4d4d8', '#e4e4e7', '#f4f4f5', '#ffffff'];
+  const FOLDER_ICONS = ['folder', 'calendar', 'key', 'inbox', 'zap', 'bulb', 'home', 'brief', 'target', 'book', 'tag', 'star'];
 
   return {
     $, $$, esc, uid, faDigits, faNum, debounce, sanitize,

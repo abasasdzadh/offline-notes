@@ -219,12 +219,12 @@ const Calendar = (() => {
   /* ================= پنل روز ================= */
   function taskRowHtml(t) {
     return '<div class="task-row cal-task-row' + (t.done ? ' done' : '') + '" data-id="' + U.esc(t.id) + '">' +
-      '<button type="button" class="task-check" data-act="toggle" title="انجام شد">' + (t.done ? '✓' : '') + '</button>' +
+      '<button type="button" class="task-check" data-act="toggle" title="انجام شد">' + (t.done ? Ico('check') : '') + '</button>' +
       '<span class="task-title">' + U.esc(t.title) + '</span>' +
       (t.time ? '<span class="task-time">' + U.esc(U.faNum(t.time)) + '</span>' : '') +
       '<span class="cal-task-acts">' +
-        '<button type="button" class="icon-btn sm" data-act="move" title="تغییر تاریخ">✏️</button>' +
-        '<button type="button" class="icon-btn sm" data-act="del" title="حذف">🗑️</button>' +
+        '<button type="button" class="icon-btn sm" data-act="move" title="تغییر تاریخ">' + Ico('edit') + '</button>' +
+        '<button type="button" class="icon-btn sm" data-act="del" title="حذف">' + Ico('trash') + '</button>' +
       '</span>' +
       '</div>';
   }
@@ -379,7 +379,7 @@ const Calendar = (() => {
       : '<div class="mini-empty">کاری برای امروز ثبت نشده — از نمای ماه اضافه کنید.</div>';
     if (memo) {
       const txt = (memo.memoText || '').trim();
-      html += '<div class="cal-memo-line" data-goday="' + today + '" title="رفتن به این روز در نمای ماه">📝 ' +
+      html += '<div class="cal-memo-line" data-goday="' + today + '" title="رفتن به این روز در نمای ماه">' + Ico('edit') + ' ' +
         (txt ? U.esc(U.snippet(txt, 90)) + ' — ' : '') +
         'یادداشت امروز را در نمای ماه ویرایش کنید</div>';
     }
@@ -409,7 +409,7 @@ const Calendar = (() => {
 
     let html = '';
     if (overdue.length) {
-      html += '<div class="cal-group"><div class="cal-group-head overdue" style="color:#dc2626">⚠️ عقب‌افتاده</div>' +
+      html += '<div class="cal-group"><div class="cal-group-head overdue">' + Ico('alert') + ' عقب‌افتاده</div>' +
         overdue.map(taskRowHtml).join('') + '</div>';
     }
     html += groups.map(g =>
@@ -491,7 +491,7 @@ const Calendar = (() => {
     const btn = $('#cal-remind-toggle');
     if (!btn) return;
     const on = !!(await DB.getSetting('reminders', false));
-    btn.textContent = '🔔 یادآور: ' + (on ? 'روشن' : 'خاموش');
+    btn.innerHTML = Ico('bell') + ' یادآور: ' + (on ? 'روشن' : 'خاموش');
     if (on) startTimer(); else stopTimer();
   }
 

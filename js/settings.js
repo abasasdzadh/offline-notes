@@ -115,8 +115,8 @@ window.SettingsView = (() => {
           '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600" title="' + U.esc(full) + '">' + U.esc(short) + '</div>' +
           '<div class="hint">' + U.bytesFmt(size) + ' · ' + (note ? U.esc(note.title || 'بی‌عنوان') : '—') + '</div>' +
         '</div>' +
-        '<button type="button" class="btn sm" data-att-act="dl" data-id="' + U.esc(a.id) + '">⬇️ دانلود</button>' +
-        '<button type="button" class="btn sm btn-danger" data-att-act="del" data-id="' + U.esc(a.id) + '">🗑️ حذف</button>' +
+        '<button type="button" class="btn sm" data-att-act="dl" data-id="' + U.esc(a.id) + '">' + Ico('download') + ' دانلود</button>' +
+        '<button type="button" class="btn sm btn-danger" data-att-act="del" data-id="' + U.esc(a.id) + '">' + Ico('trash') + ' حذف</button>' +
       '</div>';
     }));
     if (seq !== storageSeq) return;

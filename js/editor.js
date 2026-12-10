@@ -243,7 +243,7 @@ window.Editor = (() => {
     if (String(rec.mime || '').startsWith('image/')) {
       return '<img data-attach="' + rec.id + '" alt="' + U.esc(rec.name || 'تصویر') + '">';
     }
-    return '<a class="attachment" data-attach="' + rec.id + '" href="#">📎 ' + U.esc(rec.name || 'پیوست') + '</a>';
+    return '<a class="attachment" data-attach="' + rec.id + '" href="#">' + Ico('paperclip') + ' ' + U.esc(rec.name || 'پیوست') + '</a>';
   }
 
   function appendPlaceholder(rec) {
@@ -408,7 +408,7 @@ window.Editor = (() => {
     let html = '<option value="">بدون پوشه</option>';
     const walk = (pid, depth) => {
       byParent(pid).forEach(f => {
-        html += '<option value="' + U.esc(f.id) + '">' + '\u00A0'.repeat(depth * 3) + U.esc((f.icon || '📁') + ' ' + (f.name || '')) + '</option>';
+        html += '<option value="' + U.esc(f.id) + '">' + '\u00A0'.repeat(depth * 3) + U.esc(f.name || '') + '</option>';
         walk(f.id, depth + 1);
       });
     };
@@ -434,13 +434,13 @@ window.Editor = (() => {
     if (!items.length) { el.attachments.innerHTML = '<div class="mini-empty">پیوستی ندارد.</div>'; return; }
     el.attachments.innerHTML = items.map(it =>
       '<div class="att-item" data-id="' + U.esc(it.id) + '">' +
-      '<span class="att-ico">' + (String(it.mime || '').startsWith('image/') ? '🖼️' : '📎') + '</span>' +
+      '<span class="att-ico">' + (String(it.mime || '').startsWith('image/') ? Ico('image') : Ico('paperclip')) + '</span>' +
       '<span class="att-name" title="' + U.esc(it.name || '') + '">' + U.esc(it.name || 'پیوست') + '</span>' +
       '<span class="att-size">' + U.esc(U.bytesFmt(it.size)) + '</span>' +
       '<span class="att-actions">' +
-      '<button type="button" class="icon-btn sm" data-act="open" title="نمایش در تب جدید">👁️</button>' +
-      '<button type="button" class="icon-btn sm" data-act="dl" title="دانلود">⬇️</button>' +
-      '<button type="button" class="icon-btn sm" data-act="del" title="حذف پیوست">🗑️</button>' +
+      '<button type="button" class="icon-btn sm" data-act="open" title="نمایش در تب جدید">' + Ico('eye') + '</button>' +
+      '<button type="button" class="icon-btn sm" data-act="dl" title="دانلود">' + Ico('download') + '</button>' +
+      '<button type="button" class="icon-btn sm" data-act="del" title="حذف پیوست">' + Ico('trash') + '</button>' +
       '</span></div>'
     ).join('');
   }
@@ -483,7 +483,7 @@ window.Editor = (() => {
     const cur = collectNote();
     let folderName = 'بدون پوشه';
     if (cur.folderId) {
-      try { const f = await DB.get('folders', cur.folderId); if (f) folderName = (f.icon || '📁') + ' ' + f.name; } catch (_) {}
+      try { const f = await DB.get('folders', cur.folderId); if (f) folderName = f.name; } catch (_) {}
     }
     let tplName = null;
     if (noteMeta.templateId) {
@@ -820,7 +820,7 @@ window.Editor = (() => {
     if (!noteId || flushing) return;
     st.archived = !st.archived;
     updateArchiveBtn();
-    U.toast(st.archived ? 'یادداشت بایگانی شد 📦' : 'از بایگانی خارج شد', 'ok');
+    U.toast(st.archived ? 'یادداشت بایگانی شد' : 'از بایگانی خارج شد', 'ok');
     try { await persist(noteId); } catch (_) {}
     if (st.archived) App.back();
   }
@@ -844,7 +844,7 @@ window.Editor = (() => {
     try { await DB.put('notes', note); } catch (_) { U.toast('حذف ناموفق بود', 'err'); return; }
     noteId = null;
     try { App.refreshCounts(); } catch (_) {}
-    U.toast('به سطل بازیافت منتقل شد 🗑️', 'ok');
+    U.toast('به سطل بازیافت منتقل شد', 'ok');
     App.back();
   }
 
@@ -853,9 +853,9 @@ window.Editor = (() => {
     const m = U.modal(
       '<div class="modal-title">خروجی یادداشت</div>' +
       '<div class="modal-body export-actions">' +
-      '<button class="btn" data-exp="txt">📄 خروجی TXT</button>' +
-      '<button class="btn" data-exp="html">🌐 خروجی HTML</button>' +
-      '<button class="btn" data-exp="print">🖨️ چاپ / ذخیره PDF</button>' +
+      '<button class="btn" data-exp="txt">' + Ico('doc') + ' خروجی TXT</button>' +
+      '<button class="btn" data-exp="html">' + Ico('globe') + ' خروجی HTML</button>' +
+      '<button class="btn" data-exp="print">' + Ico('print') + ' چاپ / ذخیره PDF</button>' +
       '</div>' +
       '<div class="modal-actions"><button class="btn" data-act="cancel">بستن</button></div>'
     );

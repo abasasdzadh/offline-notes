@@ -3,24 +3,24 @@
 
 /* ============ تنظیمات سراسری (قبل از همه ماژول‌ها در دسترس است) ============ */
 window.Settings = (() => {
-  const state = { theme: 'light', fs: 'n', cal: 'jalali' };
+  const state = { theme: 'dark', fs: 'n', cal: 'jalali' };
   const LS = 'ofn-settings';
   function loadLocal() { try { Object.assign(state, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (_) {} }
   function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (_) {} }
   function apply() {
     const html = document.documentElement;
-    let t = state.theme || 'light';
+    let t = state.theme || 'dark';
     if (t === 'system') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     html.dataset.theme = t;
     html.dataset.fs = state.fs || 'n';
     const btn = U.$('#btn-theme');
-    if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    if (btn) btn.innerHTML = Ico(t === 'dark' ? 'sun' : 'moon');
     const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#111418' : '#4f46e5');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
   }
   async function init() {
     loadLocal();
-    state.theme = await DB.getSetting('theme', state.theme);
+    state.theme = await DB.getSetting('theme', 'dark');
     state.fs = await DB.getSetting('fs', state.fs);
     state.cal = await DB.getSetting('cal', state.cal);
     apply();
@@ -34,7 +34,7 @@ window.Settings = (() => {
     DB.setSetting(k, v).catch(() => {});
     apply();
   }
-  return { state, init, set, apply, calendar: () => state.cal || 'jalali', theme: () => state.theme || 'light', fs: () => state.fs || 'n' };
+  return { state, init, set, apply, calendar: () => state.cal || 'jalali', theme: () => state.theme || 'dark', fs: () => state.fs || 'n' };
 })();
 
 /* ============ هسته اپ ============ */
@@ -49,7 +49,9 @@ const App = (() => {
   };
 
   function mapView(v) {
-    return v === 'note' ? 'editor' : (v === 'folder' ? 'list' : (TITLES[v] ? v : 'dashboard'));
+    if (v === 'note') return 'editor';
+    if (v === 'folder' || v === 'all' || v === 'favorites' || v === 'archive' || v === 'trash') return 'list';
+    return TITLES[v] ? v : 'dashboard';
   }
 
   function parseHash() {
@@ -79,7 +81,7 @@ const App = (() => {
     let title = TITLES[view] || 'دفترچه آفلاین';
     if (view === 'folder' && param) {
       const f = await DB.get('folders', param);
-      if (f) title = (f.icon || '📁') + ' ' + f.name;
+      if (f) title = f.name;
     }
     $('#topbar-title').textContent = title;
 
@@ -112,17 +114,17 @@ const App = (() => {
   /* ===== داشبورد ===== */
   function greeting() {
     const h = new Date().getHours();
-    if (h < 5) return 'شب بخیر 🌙';
-    if (h < 12) return 'صبح بخیر ☀️';
-    if (h < 17) return 'وقت روز بخیر 🌤️';
-    if (h < 20) return 'عصر بخیر 🌆';
-    return 'شب بخیر 🌙';
+    if (h < 5) return 'شب بخیر';
+    if (h < 12) return 'صبح بخیر';
+    if (h < 17) return 'وقت روز بخیر';
+    if (h < 20) return 'عصر بخیر';
+    return 'شب بخیر';
   }
 
   function noteCard(n) {
     const color = n.color ? ' style="border-color:' + U.esc(n.color) + '"' : '';
     return '<button class="dash-note-card" data-id="' + U.esc(n.id) + '"' + color + '>' +
-      '<div class="dnc-title">' + (n.pinned ? '📌 ' : '') + U.esc(n.title || 'بی‌عنوان') + '</div>' +
+      '<div class="dnc-title">' + (n.pinned ? Ico('pin') : '') + U.esc(n.title || 'بی‌عنوان') + '</div>' +
       '<div class="dnc-snippet">' + U.esc(U.snippet(n.content, 110)) + '</div>' +
       '<div class="dnc-meta"><span>' + U.esc(U.relTime(n.updatedAt)) + '</span>' +
       (n.tags && n.tags.length ? '<span>' + n.tags.slice(0, 2).map(t => '#' + U.esc(t)).join(' ') + '</span>' : '') +
@@ -131,7 +133,7 @@ const App = (() => {
 
   function taskRow(t) {
     return '<div class="task-row' + (t.done ? ' done' : '') + '" data-id="' + U.esc(t.id) + '">' +
-      '<button class="task-check" data-act="toggle" title="انجام شد">' + (t.done ? '✓' : '') + '</button>' +
+      '<button class="task-check" data-act="toggle" title="انجام شد">' + (t.done ? Ico('check') : '') + '</button>' +
       '<span class="task-title">' + U.esc(t.title) + '</span>' +
       (t.time ? '<span class="task-time">' + U.esc(U.faDigits(t.time)) + '</span>' : '') +
       '<span class="task-date">' + (t.date ? U.esc(Jalali.fmt(t.date)) : '') + '</span>' +
@@ -176,7 +178,7 @@ const App = (() => {
 
     /* سنجاق‌شده و آخرین‌ها */
     const pinned = live.filter(n => n.pinned).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 4);
-    $('#dash-pinned').innerHTML = pinned.length ? pinned.map(noteCard).join('') : '<div class="mini-empty">یادداشتی سنجاق نشده؛ در ویرایشگر با 📌 سنجاق کنید.</div>';
+    $('#dash-pinned').innerHTML = pinned.length ? pinned.map(noteCard).join('') : '<div class="mini-empty">یادداشتی سنجاق نشده؛ در ویرایشگر با دکمه سنجاق، یادداشت را سنجاق کنید.</div>';
     const recent = live.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 5);
     $('#dash-recent').innerHTML = recent.length ? recent.map(noteCard).join('') : '<div class="mini-empty">هنوز یادداشتی نیست. اولین یادداشت را بسازید!</div>';
     $$('#dash-pinned .dash-note-card, #dash-recent .dash-note-card').forEach(el => el.onclick = () => openEditor(el.dataset.id));
@@ -184,7 +186,7 @@ const App = (() => {
     /* پوشه‌ها */
     const fchips = folders.sort((a, b) => (a.order || 0) - (b.order || 0)).map(f => {
       const c = live.filter(n => n.folderId === f.id).length;
-      return '<button class="folder-chip" data-fid="' + U.esc(f.id) + '"><span>' + U.esc(f.icon || '📁') + '</span> ' + U.esc(f.name) + ' <span class="count">' + U.faNum(c) + '</span></button>';
+      return '<button class="folder-chip" data-fid="' + U.esc(f.id) + '"><span class="tree-ico">' + Ico.named(f.icon) + '</span> ' + U.esc(f.name) + ' <span class="count">' + U.faNum(c) + '</span></button>';
     }).join('');
     $('#dash-folders').innerHTML = fchips || '<div class="mini-empty">پوشه‌ای وجود ندارد.</div>';
     $$('#dash-folders .folder-chip').forEach(el => el.onclick = () => go('folder/' + el.dataset.fid));
@@ -199,7 +201,7 @@ const App = (() => {
         t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; t.updatedAt = new Date().toISOString();
         await DB.put('tasks', t);
         row.classList.toggle('done', t.done);
-        row.querySelector('.task-check').textContent = t.done ? '✓' : '';
+        row.querySelector('.task-check').innerHTML = t.done ? Ico('check') : '';
         if (window.Calendar && state.view === 'calendar') Calendar.render();
       });
     });
@@ -273,26 +275,26 @@ const App = (() => {
 
   /* ===== داده اولیه (فقط بار اول) ===== */
   const SEED_FOLDERS = [
-    { name: 'برنامه‌ریزی و کارهای آینده', icon: '📅', color: '#4f46e5' },
-    { name: 'توکن‌ها و دسترسی‌ها', icon: '🔑', color: '#d97706' },
-    { name: 'داده‌های جدید', icon: '📥', color: '#0d9488' },
-    { name: 'پروژه‌ها', icon: '💼', color: '#2563eb' },
-    { name: 'ایده‌ها و اطلاعات عمومی', icon: '💡', color: '#7c3aed' },
-    { name: 'یادداشت‌های سریع', icon: '⚡', color: '#d97706', quick: true }
+    { name: 'برنامه‌ریزی و کارهای آینده', icon: 'calendar', color: '#71717a' },
+    { name: 'توکن‌ها و دسترسی‌ها', icon: 'key', color: '#3f3f46' },
+    { name: 'داده‌های جدید', icon: 'inbox', color: '#a1a1aa' },
+    { name: 'پروژه‌ها', icon: 'brief', color: '#52525b' },
+    { name: 'ایده‌ها و اطلاعات عمومی', icon: 'bulb', color: '#d4d4d8' },
+    { name: 'یادداشت‌های سریع', icon: 'zap', color: '#e4e4e7', quick: true }
   ];
 
   function welcomeHtml() {
-    return '<h2>خوش آمدید 👋</h2>' +
+    return '<h2>خوش آمدید</h2>' +
       '<p>این دفترچه کاملاً <strong>آفلاین</strong> کار می‌کند؛ همه داده‌ها فقط روی همین دستگاه ذخیره می‌شوند و هیچ اطلاعاتی به اینترنت ارسال نمی‌شود.</p>' +
       '<h3>چند نکته سریع</h3>' +
       '<ul>' +
-      '<li>با دکمه <strong>«＋ یادداشت جدید»</strong> بنویسید؛ هنگام تایپ خودکار ذخیره می‌شود.</li>' +
+      '<li>با دکمه <strong>«یادداشت جدید»</strong> بنویسید؛ هنگام تایپ خودکار ذخیره می‌شود.</li>' +
       '<li>در «تقویم و کارها» می‌توانید برای هر روز کار ثبت کنید (تقویم شمسی پیش‌فرض است).</li>' +
-      '<li>قالب‌های آماده مثل «ثبت توکن» در بخش 🧩 قالب‌ها هستند.</li>' +
-      '<li>رمزها و توکن‌های حساس را در 🔒 گاوصندوق با رمز اصلی ذخیره کنید.</li>' +
-      '<li>برای انتقال به دستگاه دیگر، از ⚙️ تنظیمات ← پشتیبان‌گیری خروجی بگیرید.</li>' +
+      '<li>قالب‌های آماده مثل «ثبت توکن» در بخش «قالب‌ها» هستند.</li>' +
+      '<li>رمزها و توکن‌های حساس را در «گاوصندوق رمزها» با رمز اصلی ذخیره کنید.</li>' +
+      '<li>برای انتقال به دستگاه دیگر، از تنظیمات ← پشتیبان‌گیری خروجی بگیرید.</li>' +
       '</ul>' +
-      '<h3>خیلی مهم ⚠️</h3>' +
+      '<h3>خیلی مهم</h3>' +
       '<blockquote>اگر داده‌های مرورگر این سایت پاک شود، یادداشت‌ها از بین می‌روند. گاهی از بخش پشتیبان‌گیری، فایل پشتیبان بگیرید.</blockquote>' +
       '<p><a href="./guide.html" target="_blank" rel="noopener">راهنمای کامل نصب و استفاده ←</a></p>';
   }

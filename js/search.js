@@ -57,7 +57,7 @@ window.Search = (() => {
 
     fillSelect('#search-folder',
       folders.slice().sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
-        .map(f => ({ v: f.id, t: (f.icon || '📁') + ' ' + f.name })),
+        .map(f => ({ v: f.id, t: f.name })),
       'همه پوشه‌ها');
 
     fillSelect('#search-tag',
@@ -183,7 +183,7 @@ window.Search = (() => {
     const title = n.title ? hi(n.title, q) : 'بی‌عنوان';
 
     let meta = '<span>' + esc(U.relTime(n.updatedAt)) + '</span>';
-    if (f) meta += '<span class="folder-chip">' + esc(f.icon || '📁') + ' ' + esc(f.name) + '</span>';
+    if (f) meta += '<span class="folder-chip"><span class="tree-ico">' + Ico.named(f.icon) + '</span> ' + esc(f.name) + '</span>';
     if (n.archived) meta += '<span class="tag-chip">بایگانی</span>';
 
     const tags = Array.isArray(n.tags) ? n.tags : [];
@@ -193,7 +193,7 @@ window.Search = (() => {
 
     return '<div class="note-item" data-id="' + esc(n.id) + '"' + styleAttr + '>' +
       '<div class="ni-body">' +
-      '<div class="ni-title">' + (n.pinned ? '📌 ' : '') + title + '</div>' +
+      '<div class="ni-title">' + (n.pinned ? '<span class="tree-ico">' + Ico('pin') + '</span> ' : '') + title + '</div>' +
       '<div class="ni-snippet">' + snippetFor(n.content, q) + '</div>' +
       '<div class="ni-meta">' + meta + '</div>' +
       tagsHtml +

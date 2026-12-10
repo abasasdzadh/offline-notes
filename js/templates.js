@@ -22,12 +22,12 @@ const Templates = (() => {
     return (Array.isArray(fields) ? fields : []).map(fieldHtml).join('');
   }
 
-  const TOKEN_NOTE = '<blockquote>💡 مقدار رمز را در «گاوصندوق رمزها» ذخیره کنید؛ اینجا فقط اطلاعات کلی بنویسید.</blockquote>';
+  const TOKEN_NOTE = '<blockquote>مقدار رمز را در «گاوصندوق رمزها» ذخیره کنید؛ اینجا فقط اطلاعات کلی بنویسید.</blockquote>';
 
   /* ================= قالب‌های پیش‌فرض ================= */
   const BUILTINS = [
     {
-      id: 'tpl-daily', name: 'برنامه روزانه', icon: '🗓️',
+      id: 'tpl-daily', name: 'برنامه روزانه', icon: 'calendar-check',
       fields: [
         { label: 'کارهای مهم امروز', type: 'checklist' },
         { label: 'ادامه از دیروز', type: 'checklist' },
@@ -37,7 +37,7 @@ const Templates = (() => {
       ]
     },
     {
-      id: 'tpl-token', name: 'ثبت توکن', icon: '🔑', suffix: TOKEN_NOTE,
+      id: 'tpl-token', name: 'ثبت توکن', icon: 'key', suffix: TOKEN_NOTE,
       fields: [
         { label: 'سرویس', type: 'text' },
         { label: 'نوع توکن', type: 'text' },
@@ -49,7 +49,7 @@ const Templates = (() => {
       ]
     },
     {
-      id: 'tpl-data', name: 'ثبت داده جدید', icon: '📥',
+      id: 'tpl-data', name: 'ثبت داده جدید', icon: 'inbox',
       fields: [
         { label: 'عنوان', type: 'text' },
         { label: 'منبع', type: 'text' },
@@ -62,7 +62,7 @@ const Templates = (() => {
       ]
     },
     {
-      id: 'tpl-free', name: 'یادداشت آزاد', icon: '📄',
+      id: 'tpl-free', name: 'یادداشت آزاد', icon: 'doc',
       fields: [], fixedSkeleton: '<p></p>'
     }
   ].map(b => ({
@@ -119,7 +119,7 @@ const Templates = (() => {
     const fields = Array.isArray(t.fields) ? t.fields : [];
     return '<div class="tpl-card" data-id="' + U.esc(t.id) + '">' +
       '<div class="tpl-card-head">' +
-        '<span class="tpl-icon">' + U.esc(t.icon || '🧩') + '</span>' +
+        '<span class="tpl-icon">' + Ico.named(t.icon, 'puzzle') + '</span>' +
         '<span class="tpl-name">' + U.esc(t.name) + '</span>' +
         (t.builtin ? '<span class="tpl-badge">پیش‌فرض</span>' : '') +
       '</div>' +
@@ -187,7 +187,7 @@ const Templates = (() => {
         '<div class="modal-body"><div class="picker-list">' +
         list.map(t =>
           '<button type="button" class="picker-item" data-tid="' + U.esc(t.id) + '">' +
-          U.esc(t.icon || '🧩') + ' ' + U.esc(t.name) +
+          Ico.named(t.icon, 'puzzle') + ' ' + U.esc(t.name) +
           (t.builtin ? ' <small>(پیش‌فرض)</small>' : '') +
           '</button>'
         ).join('') +
@@ -240,9 +240,9 @@ const Templates = (() => {
         '<input class="input" id="_tpl-name" type="text" value="' + U.esc(src ? (src.name || '') : '') + '" placeholder="مثلاً: گزارش هفتگی…">' +
         '<label class="lbl">آیکون</label>' +
         '<div class="tpl-icon-row">' +
-          '<input class="input tpl-icon-input" id="_tpl-icon" type="text" value="' + U.esc(src ? (src.icon || '🧩') : '🧩') + '" placeholder="📁">' +
+          '<input class="input tpl-icon-input" id="_tpl-icon" type="text" value="' + U.esc(src ? (src.icon || 'puzzle') : 'puzzle') + '">' +
           '<span class="tpl-icon-quick">' +
-            U.FOLDER_ICONS.map(ic => '<button type="button" class="icon-btn sm" data-icon="' + ic + '" title="انتخاب آیکون">' + ic + '</button>').join('') +
+            U.FOLDER_ICONS.map(ic => '<button type="button" class="icon-btn sm" data-icon="' + ic + '" title="انتخاب آیکون">' + Ico(ic) + '</button>').join('') +
           '</span>' +
         '</div>' +
         '<label class="lbl">فیلدها</label>' +
@@ -308,7 +308,7 @@ const Templates = (() => {
       const cleanFields = fields
         .filter(f => (f.label || '').trim())
         .map(f => ({ label: f.label.trim(), type: f.type || 'text' }));
-      const iconVal = iconInput ? (iconInput.value.trim() || '🧩') : '🧩';
+      const iconVal = iconInput ? (iconInput.value.trim() || 'puzzle') : 'puzzle';
       const now = new Date().toISOString();
       const rec = {
         id: (isEdit && src) ? src.id : U.uid(),

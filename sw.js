@@ -1,6 +1,6 @@
 /* sw.js — Service Worker: کش کامل منابع برای اجرای صددرصدی آفلاین */
 'use strict';
-const VERSION = 'ofn-v1.0.0';
+const VERSION = 'ofn-v2.0.0';
 const CORE_CACHE = VERSION + '-core';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -11,6 +11,7 @@ const PRECACHE = [
   './guide.html',
   './manifest.json',
   './css/style.css',
+  './js/icons.js',
   './js/utils.js',
   './js/db.js',
   './js/jalali.js',
