@@ -1,6 +1,6 @@
 /* sw.js — Service Worker: کش کامل منابع برای اجرای صددرصدی آفلاین */
 'use strict';
-const VERSION = 'ofn-v2.0.1';
+const VERSION = 'ofn-v2.0.2';
 const CORE_CACHE = VERSION + '-core';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -11,6 +11,7 @@ const PRECACHE = [
   './guide.html',
   './manifest.json',
   './css/style.css',
+  './css/style-2.css',
   './js/icons.js',
   './js/utils.js',
   './js/db.js',
@@ -26,9 +27,6 @@ const PRECACHE = [
   './js/settings.js',
   './js/editor.js',
   './js/app.js',
-  './fonts/Vazirmatn-Regular.woff2?v=2',
-  './fonts/Vazirmatn-Medium.woff2?v=2',
-  './fonts/Vazirmatn-Bold.woff2?v=2',
   './icons/icon-32.png',
   './icons/icon-180.png',
   './icons/icon-192.png',
